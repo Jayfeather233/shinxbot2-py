@@ -31,6 +31,10 @@ from shinxbot.storage import read_json, write_json
 # inject_message() calls in that context are processed directly instead of
 # queueing behind the event that is waiting for them.
 _in_dispatch: ContextVar[bool] = ContextVar("shinxbot_in_dispatch", default=False)
+# Plugin instances currently entered by this task (including nested injected
+# events). A plugin may re-enter itself during dispatch; its normal on_message
+# work stays single-flight so state updates for that plugin remain ordered.
+_held_plugins: ContextVar[frozenset[int]] = ContextVar("shinxbot_held_plugins", default=frozenset())
 
 
 def _task_being_cancelled() -> bool:
@@ -114,6 +118,9 @@ class BotRuntime:
         self.server: OneBotServer | None = None
         self._queue: asyncio.Queue[tuple[dict[str, Any], asyncio.Future[None]]] = asyncio.Queue()
         self._worker_task: asyncio.Task[None] | None = None
+        self._event_tasks: set[asyncio.Task[None]] = set()
+        self._plugin_locks: dict[int, asyncio.Lock] = {}
+        self._busy_plugins: set[int] = set()
         self._heartbeat_task: asyncio.Task[None] | None = None
         self._notification_tasks: set[asyncio.Task[Any]] = set()
         # Recent message id -> (type, group_id, user_id), bounded. NapCat needs
@@ -252,6 +259,7 @@ class BotRuntime:
             with contextlib.suppress(asyncio.CancelledError):
                 await self._worker_task
             self._worker_task = None
+        await self._cancel_event_tasks()
         await self.manager.stop_all()
         await self.api.close()
         await self.http.close()
@@ -269,6 +277,7 @@ class BotRuntime:
                 await self._worker_task
             self._worker_task = None
         self._fail_queued_events()
+        await self._cancel_event_tasks()
         if self.server is not None:
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self.server.stop(), timeout=10.0)
@@ -307,37 +316,59 @@ class BotRuntime:
             while True:
                 payload, future = await self._queue.get()
                 try:
-                    token = _in_dispatch.set(True)
-                    try:
-                        await self.process_payload(payload)
-                    finally:
-                        _in_dispatch.reset(token)
-                except asyncio.CancelledError as exc:
-                    if _task_being_cancelled():
-                        if not future.done():
-                            future.cancel()
-                        raise
-                    # A plugin/handler raised CancelledError on its own; isolate
-                    # it like any other plugin failure and keep serving.
-                    self.log.error(f"handler raised CancelledError: {exc!r}")
-                    if not future.done():
-                        future.set_exception(OneBotError("handler cancelled"))
-                except BaseException as exc:
-                    self.log.error(f"unhandled error while processing event: {exc!r}")
-                    if not future.done():
-                        if isinstance(exc, Exception):
-                            future.set_exception(exc)
-                        else:
-                            future.set_exception(
-                                OneBotError(f"handler failed: {type(exc).__name__}")
-                            )
-                else:
-                    if not future.done():
-                        future.set_result(None)
+                    task = asyncio.create_task(self._run_event(payload), name="shinxbot-event")
+                    self._event_tasks.add(task)
+                    task.add_done_callback(
+                        lambda done, waiter=future: self._finish_event(waiter, done)
+                    )
                 finally:
                     self._queue.task_done()
         finally:
             self._fail_queued_events()
+
+    async def _run_event(self, payload: dict[str, Any]) -> None:
+        """Process one event independently so slow plugins cannot stall intake."""
+
+        token = _in_dispatch.set(True)
+        try:
+            try:
+                await self.process_payload(payload)
+            except asyncio.CancelledError:
+                if _task_being_cancelled():
+                    raise
+                # A command/handler raised CancelledError on its own.
+                self.log.error("handler raised CancelledError")
+                raise OneBotError("handler cancelled") from None
+            except BaseException as exc:
+                self.log.error(f"unhandled error while processing event: {exc!r}")
+                if isinstance(exc, Exception):
+                    raise
+                raise OneBotError(f"handler failed: {type(exc).__name__}") from None
+        finally:
+            _in_dispatch.reset(token)
+
+    def _finish_event(self, future: asyncio.Future[None], task: asyncio.Task[None]) -> None:
+        self._event_tasks.discard(task)
+        if future.done():
+            return
+        if task.cancelled():
+            future.cancel()
+            return
+        error = task.exception()
+        if error is not None:
+            future.set_exception(error)
+        else:
+            future.set_result(None)
+
+    async def _cancel_event_tasks(self) -> None:
+        tasks = list(self._event_tasks)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        self._event_tasks.clear()
+        self._plugin_locks.clear()
+        self._busy_plugins.clear()
 
     def _fail_queued_events(self) -> None:
         while True:
@@ -362,6 +393,64 @@ class BotRuntime:
         await self._queue.put((payload, future))
         await future
 
+    async def _run_exclusive(self, loaded: Any, callback: Any) -> None:
+        """Run one plugin handler without letting it block other features.
+
+        Each plugin is single-flight: only one handler invocation runs at a
+        time. While it is waiting, new events skip only that busy plugin;
+        other plugins continue on separate tasks and those events complete.
+        After the handler returns, the plugin accepts events again. Nested
+        injected events may re-enter the plugin already held by the current
+        task's dispatch stack.
+        """
+
+        plugin_id = id(loaded.plugin)
+        if plugin_id in _held_plugins.get():
+            await callback()
+            return
+        lock = self._plugin_locks.setdefault(plugin_id, asyncio.Lock())
+        if lock.locked():
+            if plugin_id not in self._busy_plugins:
+                self._busy_plugins.add(plugin_id)
+                self.log.warning(
+                    f"plugin {loaded.name} is busy; new events are skipped for this plugin only"
+                )
+            return
+        async with lock:
+            token = _held_plugins.set(_held_plugins.get() | {plugin_id})
+            try:
+                await callback()
+            finally:
+                _held_plugins.reset(token)
+                self._busy_plugins.discard(plugin_id)
+
+    async def _dispatch_event_plugin(self, loaded: Any, payload: dict[str, Any]) -> None:
+        async def invoke() -> None:
+            try:
+                await loaded.plugin.on_event(payload)
+            except asyncio.CancelledError:
+                if _task_being_cancelled():
+                    raise
+                self.log.error(f"event plugin {loaded.name} failed: CancelledError")
+            except BaseException as exc:
+                self.log.error(f"event plugin {loaded.name} failed: {exc!r}")
+
+        await self._run_exclusive(loaded, invoke)
+
+    async def _dispatch_message_plugin(self, loaded: Any, message: Message, meta: MsgMeta) -> None:
+        async def invoke() -> None:
+            try:
+                await loaded.plugin.on_message(message, meta)
+            except asyncio.CancelledError:
+                if _task_being_cancelled():
+                    raise
+                await self._send_plugin_error(meta, "CancelledError", loaded.name)
+            except BaseException as exc:
+                detail = str(exc) or type(exc).__name__
+                await self._send_plugin_error(meta, detail, loaded.name)
+
+        await self._run_exclusive(loaded, invoke)
+
     async def process_payload(self, payload: dict[str, Any]) -> None:
         if not isinstance(payload, dict):
             return
@@ -371,15 +460,12 @@ class BotRuntime:
         if post_type in {"request", "notice"}:
             if not self.bot_enabled:
                 return
-            for loaded in list(self.manager.active.values()):
-                try:
-                    await loaded.plugin.on_event(payload)
-                except asyncio.CancelledError:
-                    if _task_being_cancelled():
-                        raise
-                    self.log.error(f"event plugin {loaded.name} failed: CancelledError")
-                except BaseException as exc:
-                    self.log.error(f"event plugin {loaded.name} failed: {exc!r}")
+            jobs = [
+                self._dispatch_event_plugin(loaded, payload)
+                for loaded in list(self.manager.active.values())
+            ]
+            if jobs:
+                await asyncio.gather(*jobs)
             return
         if post_type == "message":
             if "message_type" not in payload or "message" not in payload:
@@ -410,18 +496,13 @@ class BotRuntime:
                 return
             if not self.bot_enabled:
                 return
+            jobs: list[Any] = []
             for loaded in list(self.manager.active.values()):
                 if message_type == "group" and self.is_plugin_blocked(group_id, loaded.name):
                     continue
-                try:
-                    await loaded.plugin.on_message(message, meta)
-                except asyncio.CancelledError:
-                    if _task_being_cancelled():
-                        raise
-                    await self._send_plugin_error(meta, "CancelledError", loaded.name)
-                except BaseException as exc:
-                    detail = str(exc) or type(exc).__name__
-                    await self._send_plugin_error(meta, detail, loaded.name)
+                jobs.append(self._dispatch_message_plugin(loaded, message, meta))
+            if jobs:
+                await asyncio.gather(*jobs)
             return
         if post_type == "meta_event" and payload.get("meta_event_type") == "heartbeat":
             self.inform_heartbeat(payload)

@@ -374,7 +374,86 @@ PLUGIN = Reentrant
 
 
 @pytest.mark.asyncio
-async def test_stop_cancels_inflight_and_queued_event_futures(fake_onebot, tmp_path: Path):
+async def test_slow_plugin_does_not_block_other_plugins_or_events(fake_onebot, tmp_path: Path):
+    slow_code = """
+import asyncio
+from shinxbot import Plugin
+
+class Slow(Plugin):
+    name = "slow"
+    def __init__(self, ctx):
+        super().__init__(ctx)
+        self.calls = []
+        self.started = False
+        self.release = asyncio.Event()
+
+    async def on_message(self, message, meta):
+        self.calls.append(message.text)
+        if message.text == "both":
+            self.started = True
+            await self.release.wait()
+
+PLUGIN = Slow
+"""
+    fast_code = """
+from shinxbot import Plugin
+
+class Fast(Plugin):
+    name = "fast"
+    async def on_message(self, message, meta):
+        if message.text in {"both", "fast again"}:
+            await self.ctx.bot.send("fast:" + message.text, meta)
+
+PLUGIN = Fast
+"""
+    write_plugin(tmp_path, slow_code, "slow")
+    write_plugin(tmp_path, fast_code, "fast")
+    runtime = await _start(fake_onebot, tmp_path)
+    try:
+        assert (await runtime.manager.enable("slow")).ok
+        assert (await runtime.manager.enable("fast")).ok
+        fake_onebot.clear()
+        warnings: list[str] = []
+        original_warning = runtime.log.warning
+
+        def capture_warning(message: str, *args: Any, **kwargs: Any) -> None:
+            warnings.append(message)
+            original_warning(message, *args, **kwargs)
+
+        runtime.log.warning = capture_warning  # type: ignore[method-assign]
+
+        # A handler waiting on the same event must not hold back other plugins.
+        first = asyncio.create_task(runtime.submit_event(_private("both", mid=1)))
+        plugin = runtime.manager.active["slow"].plugin
+        await wait_until(lambda: plugin.started, timeout=2)
+        await wait_until(
+            lambda: any(m["message"] == "fast:both" for m in fake_onebot.sent_messages()),
+            timeout=2,
+        )
+        assert not first.done()
+
+        # New events are processed normally. Only the busy plugin is skipped.
+        await asyncio.wait_for(runtime.submit_event(_private("fast again", mid=2)), timeout=2)
+        assert any(m["message"] == "fast:fast again" for m in fake_onebot.sent_messages())
+        assert plugin.calls == ["both"]
+        assert any(
+            "plugin slow is busy; new events are skipped for this plugin only" in message
+            for message in warnings
+        )
+
+        # Once the slow handler finishes, its next event runs normally.
+        plugin.release.set()
+        await asyncio.wait_for(first, timeout=2)
+        await asyncio.wait_for(runtime.submit_event(_private("after", mid=3)), timeout=2)
+        assert plugin.calls == ["both", "after"]
+    finally:
+        if "plugin" in locals():
+            plugin.release.set()
+        await runtime.stop()
+
+
+@pytest.mark.asyncio
+async def test_stop_cancels_inflight_event_after_others_complete(fake_onebot, tmp_path: Path):
     code = """
 import asyncio
 from shinxbot import Plugin
@@ -395,11 +474,11 @@ PLUGIN = Slow
     plugin = runtime.manager.active["slow"].plugin
     await wait_until(lambda: getattr(plugin, "started", False), timeout=2)
     second = asyncio.create_task(runtime.submit_event(_private("second", mid=2)))
-    await asyncio.sleep(0.05)
+    await asyncio.wait_for(second, timeout=2)
+    assert not first.done()
     await asyncio.wait_for(runtime.stop(), timeout=4)
-    results = await asyncio.wait_for(
-        asyncio.gather(first, second, return_exceptions=True), timeout=2
-    )
-    assert all(isinstance(result, asyncio.CancelledError) for result in results)
+    result = (await asyncio.wait_for(asyncio.gather(first, return_exceptions=True), timeout=2))[0]
+    assert isinstance(result, asyncio.CancelledError)
     assert runtime._worker_task is None
     assert runtime._queue.empty()
+    assert runtime._event_tasks == set()
