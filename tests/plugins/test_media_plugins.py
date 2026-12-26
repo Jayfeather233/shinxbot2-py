@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import inspect
 import io
 import json
 import os
@@ -109,6 +111,8 @@ class FakeBot:
         value = self.responses.get(action)
         if callable(value):
             value = value(payload)
+        if inspect.isawaitable(value):
+            value = await value
         if isinstance(value, BaseException):
             raise value
         if value is None:
@@ -1508,6 +1512,32 @@ async def test_ocr_pending_queue_extraction_and_response_formats(tmp_path: Path)
         )
         == "https://cq.example/x.png?a=1&b=2"
     )
+
+
+@pytest.mark.asyncio
+async def test_ocr_call_timeout_releases_runtime_handler(tmp_path: Path):
+    plugin, ctx = await make_plugin(Ocr, tmp_path)
+    meta = MsgMeta("group", 20001, 30001, 50)
+
+    async def hanging_ocr(payload: Any) -> Any:
+        await asyncio.sleep(60)
+        return {"status": "ok", "retcode": 0, "data": ocr_items()}
+
+    ctx.bot.responses["ocr_image"] = hanging_ocr
+    plugin.request_timeout = 0.05
+    started = asyncio.get_running_loop().time()
+    await asyncio.wait_for(
+        plugin.on_message(
+            make_message(".ocr [CQ:image,file=a.png,url=https://ocr.example/hang.png,id=1]"),
+            meta,
+        ),
+        timeout=1.0,
+    )
+    elapsed = asyncio.get_running_loop().time() - started
+    assert elapsed < 1.0
+    assert "OCR识别失败" in ctx.bot.last_text()
+    assert 20001 not in plugin._waiting
+    assert any("ocr_image timed out" in message for message in ctx.logger.messages())
 
 
 # ---------------------------------------------------------------------------

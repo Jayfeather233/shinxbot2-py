@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any
 
@@ -142,6 +143,11 @@ class Ocr(Plugin):
     version = "1.0.0"
     description = "图片ocr"
     kind = "function"
+    # NapCat's ocr_image action can block indefinitely for some images or
+    # unavailable backends. The global OneBot timeout is intentionally long
+    # for uploads, so bound this interactive request separately or it stalls
+    # the runtime's single event worker for every group.
+    request_timeout: float = 30.0
 
     def __init__(self, ctx: Any) -> None:
         super().__init__(ctx)
@@ -189,7 +195,12 @@ class Ocr(Plugin):
             return
 
         try:
-            response = await self.ctx.bot.call("ocr_image", {"image": url})
+            async with asyncio.timeout(self.request_timeout):
+                response = await self.ctx.bot.call("ocr_image", {"image": url})
+        except TimeoutError:
+            self.ctx.logger.warning(f"ocr: ocr_image timed out after {self.request_timeout:g}s")
+            await self.ctx.bot.send("OCR识别失败，请稍后重试", meta)
+            return
         except Exception as exc:
             self.ctx.logger.warning(f"ocr: ocr_image failed: {exc}")
             await self.ctx.bot.send("OCR识别失败，请稍后重试", meta)
