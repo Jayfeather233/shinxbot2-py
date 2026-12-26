@@ -1,0 +1,25 @@
+services:
+  shinxbot:
+    build: .
+    image: shinxbot2-py:local
+    container_name: shinxbot2-py
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    # Host networking keeps migrated C++ port.txt/127.0.0.1 settings working
+    # unchanged: both the OneBot API and reverse-HTTP listener share the host.
+    network_mode: host
+    # Match the host account that owns ./config ./data ./resource ./log ./backup
+    # ./plugins on Linux. Set SHINXBOT_UID/SHINXBOT_GID in .env when not 1000.
+    user: "${SHINXBOT_UID:-1000}:${SHINXBOT_GID:-1000}"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./resource:/app/resource
+      - ./log:/app/log
+      - ./backup:/app/backup
+      - ./plugins:/app/plugins
+    security_opt:
+      - no-new-privileges:true

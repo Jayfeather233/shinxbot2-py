@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "scenario": "nonogram_help_quit_and_index_errors",
+  "plugin": "nonogram",
+  "description": "Nonogram help, quit reply, invalid level indices with an empty level bank, and the operator-only reload path.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "nonogram/nonogram.json": []
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*nonogram.help",
+        "raw_message": "*nonogram.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "help_group",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "*nonogram.help",
+        "raw_message": "*nonogram.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "quit_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "*nonogram.quit",
+        "raw_message": "*nonogram.quit"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "quit_group",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "*nonogram.quit",
+        "raw_message": "*nonogram.quit"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "level_one_empty_bank",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "*nonogram 1",
+        "raw_message": "*nonogram 1"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "level_zero_invalid",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2005,
+        "message": "*nonogram 0",
+        "raw_message": "*nonogram 0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "level_non_numeric_invalid",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "*nonogram abc",
+        "raw_message": "*nonogram abc"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "reload_non_op_silent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "*nonogram.reload",
+        "raw_message": "*nonogram.reload"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "reload_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2008,
+        "message": "*nonogram.reload",
+        "raw_message": "*nonogram.reload"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.4
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.8
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help_private",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "nonogram游戏，输入 *nonogram [1~3] 开始游戏\n目前有3个难度，分别为：\n1：10x10\n2：15x15\n3：20x20",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.5
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "help_group",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "nonogram游戏，输入 *nonogram [1~3] 开始游戏\n目前有3个难度，分别为：\n1：10x10\n2：15x15\n3：20x20",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 934.5
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "quit_private",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "游戏已退出",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1238.4
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "quit_group",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "游戏已退出",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1542.3
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "level_one_empty_bank",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "无效的关卡索引",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1846.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "level_zero_invalid",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "无效的关卡索引",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2149.7
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "level_non_numeric_invalid",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "无效的关卡索引",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2453.3
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "reload_non_op_silent",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 8,
+      "name": "reload_op",
+      "http_status": 200,
+      "elapsed_ms": 303.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "关卡已重新加载",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 3059.8
+        }
+      ]
+    }
+  ]
+}

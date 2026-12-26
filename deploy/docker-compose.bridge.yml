@@ -1,0 +1,21 @@
+# Optional override for Docker Desktop / non-Linux hosts where host networking
+# is unavailable:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.bridge.yml up -d --build
+# OneBot must then be reachable from the container. If it only listens on the
+# host loopback, expose its API on an address reachable by Docker or run OneBot
+# in the same Compose network.
+services:
+  shinxbot:
+    network_mode: bridge
+    user: "${SHINXBOT_UID:-1000}:${SHINXBOT_GID:-1000}"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      SHINXBOT_ONEBOT__LISTEN_HOST: 0.0.0.0
+      SHINXBOT_ONEBOT__LISTEN_PORT: 8080
+      SHINXBOT_ONEBOT__API_BASE: ${SHINXBOT_ONEBOT__API_BASE:-http://host.docker.internal:3001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # Publish only on host loopback. If OneBot runs on another machine,
+      # configure a strong SHINXBOT_ONEBOT__EVENT_TOKEN and bind deliberately.
+      - "127.0.0.1:${SHINXBOT_LISTEN_PORT:-8080}:8080"

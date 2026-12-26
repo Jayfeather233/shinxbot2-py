@@ -1,0 +1,463 @@
+{
+  "schema": 1,
+  "scenario": "guessmap_help_cooldown_and_empty_maps",
+  "plugin": "guessmap",
+  "description": "Static guessmap help, cooldown get/set permission paths, empty-map status, no-session silence and the empty-library start error.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "guessmap/maps.json": [],
+      "guessmap/cooldown.json": {}
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*guess.help",
+        "raw_message": "*guess.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "cooldown_default",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "*guess_cd",
+        "raw_message": "*guess_cd"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "cooldown_set_member_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "*guess_cd 3",
+        "raw_message": "*guess_cd 3"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "cooldown_set_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2003,
+        "message": "*guess_cd 3",
+        "raw_message": "*guess_cd 3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "cooldown_after_set",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "*guess_cd",
+        "raw_message": "*guess_cd"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "cooldown_negative",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2005,
+        "message": "*guess_cd -1",
+        "raw_message": "*guess_cd -1"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "check_empty_library",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "*guess_check",
+        "raw_message": "*guess_check"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "giveup_no_session",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "*guess_giveup",
+        "raw_message": "*guess_giveup"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "roll_no_session",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2008,
+        "message": "*guess_roll",
+        "raw_message": "*guess_roll"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "hint_no_session",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2009,
+        "message": "*guess_hint",
+        "raw_message": "*guess_hint"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "answer_no_session",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2010,
+        "message": "*guess anything",
+        "raw_message": "*guess anything"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "unknown_subcommand_no_session",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2011,
+        "message": "*guess_frobnicate",
+        "raw_message": "*guess_frobnicate"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 15.1
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 16.4
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "蔚蓝猜地图\n*guess.help: 查看本帮助\n*guess_start_easy/hard/ultra/imp: 开始猜图\n*guess_start_任意文本: 随机难度开始（16-256）\n*guess <答案>: 提交答案\n*guess_roll: 同尺寸换位置\n*guess_hint: 扩大提示范围\n*guess_cd: 查看当前每次提示需要猜测次数\n*guess_cd 数字: 设置当前提示冷却\n*guess_giveup: 放弃并揭晓答案\n*guess_check: 检查题库状态",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 628.8
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "cooldown_default",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前提示冷却: 每猜 4 次可使用 1 次 roll/hint（二选一）",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 932.8
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "cooldown_set_member_denied",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1236.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "只有群管理员或OP可以设置冷却",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1237.5
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "cooldown_set_op",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已设置本会话提示冷却为: 3",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1541.3
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "cooldown_after_set",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前提示冷却: 每猜 3 次可使用 1 次 roll/hint（二选一）",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1845.2
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "cooldown_negative",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "冷却次数不能小于0",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2149.0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "check_empty_library",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "guessmap状态: 可用地图=0, 可用图片=0",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2452.8
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "giveup_no_session",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 8,
+      "name": "roll_no_session",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 9,
+      "name": "hint_no_session",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 10,
+      "name": "answer_no_session",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "set_msg_emoji_like",
+          "payload": {
+            "emoji_id": "10068",
+            "message_id": 2010
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 3667.5
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "unknown_subcommand_no_session",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "set_msg_emoji_like",
+          "payload": {
+            "emoji_id": "10068",
+            "message_id": 2011
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 3969.8
+        }
+      ]
+    }
+  ]
+}

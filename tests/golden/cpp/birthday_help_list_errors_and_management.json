@@ -1,0 +1,965 @@
+{
+  "schema": 1,
+  "scenario": "birthday_help_list_errors_and_management",
+  "plugin": "birthday",
+  "description": "Group-only date commands: public/admin help, empty list, add validation, date.list, admin-only delete and reminder-interval management.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "birthday/birthday.json": {}
+    },
+    "state": {}
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 20002,
+        "role": "admin",
+        "nickname": "Mod"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 20001,
+        "role": "member",
+        "nickname": "Member"
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        20002
+      ]
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help_member",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "date.help",
+        "raw_message": "date.help"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "help_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2001,
+        "message": "date.help",
+        "raw_message": "date.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_empty",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "date.list",
+        "raw_message": "date.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_valid",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "date.add 0101 New Year",
+        "raw_message": "date.add 0101 New Year"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_second_valid",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "date.add 1225 Christmas Party",
+        "raw_message": "date.add 1225 Christmas Party"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_invalid_date",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2005,
+        "message": "date.add 1301 BadMonth",
+        "raw_message": "date.add 1301 BadMonth"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_bad_format",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "date.add 123 Ally",
+        "raw_message": "date.add 123 Ally"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_sorted",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "date.list",
+        "raw_message": "date.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "del_by_member_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2008,
+        "message": "date.del New Year",
+        "raw_message": "date.del New Year"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "del_by_group_admin",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2009,
+        "message": "date.del New Year",
+        "raw_message": "date.del New Year"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "del_missing_admin",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2010,
+        "message": "date.del Missing",
+        "raw_message": "date.del Missing"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "list_after_delete",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2011,
+        "message": "date.list",
+        "raw_message": "date.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_add_3",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2012,
+        "message": "date.inf.add 3",
+        "raw_message": "date.inf.add 3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_add_7",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2013,
+        "message": "date.inf.add 7",
+        "raw_message": "date.inf.add 7"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_list_sorted",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2014,
+        "message": "date.inf.list",
+        "raw_message": "date.inf.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_del_3",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2015,
+        "message": "date.inf.del 3",
+        "raw_message": "date.inf.del 3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_list_after_del",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2016,
+        "message": "date.inf.list",
+        "raw_message": "date.inf.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "inf_add_member_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2017,
+        "message": "date.inf.add 5",
+        "raw_message": "date.inf.add 5"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "private_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2018,
+        "message": "date.help",
+        "raw_message": "date.help"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "unknown_command",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2019,
+        "message": "date.nope",
+        "raw_message": "date.nope"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.7
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.9
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help_member",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 629.8
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "日期提醒帮助\ndate.help\ndate.add MMDD event\ndate.list\ndate.send",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 630.7
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "help_op",
+      "http_status": 200,
+      "elapsed_ms": 304.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "日期提醒帮助\ndate.help\ndate.add MMDD event\ndate.list\ndate.send\ndate.del event\ndate.inf.add days\ndate.inf.del days\ndate.inf.list",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 934.1
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "list_empty",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1238.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "空空的",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1239.8
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "add_valid",
+      "http_status": 200,
+      "elapsed_ms": 305.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1543.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "加入 New Year 的日期 0101",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1544.7
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "add_second_valid",
+      "http_status": 200,
+      "elapsed_ms": 304.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1848.2
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "加入 Christmas Party 的日期 1225",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 1849.5
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "add_invalid_date",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 2153.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "1301 不是一个有效日期！",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 2153.9
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "add_bad_format",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 2457.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "123 请使用 MMDD 日期格式",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 2458.4
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "list_sorted",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 2761.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "New Year: 0101\nChristmas Party: 1225",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 2762.8
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "del_by_member_denied",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 3065.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "只有管理员可以哦",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 3066.3
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "del_by_group_admin",
+      "http_status": 200,
+      "elapsed_ms": 315.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 20,
+          "at_ms": 3370.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "删除了 New Year 的日期",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 21,
+          "at_ms": 3371.4
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "del_missing_admin",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 22,
+          "at_ms": 3685.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "找不到 Missing 的日期",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 23,
+          "at_ms": 3686.2
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "list_after_delete",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 24,
+          "at_ms": 3989.8
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Christmas Party: 1225",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 25,
+          "at_ms": 3990.6
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "inf_add_3",
+      "http_status": 200,
+      "elapsed_ms": 305.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "提示时长加入 3 天",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 26,
+          "at_ms": 4294.1
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "inf_add_7",
+      "http_status": 200,
+      "elapsed_ms": 310.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "提示时长加入 7 天",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 27,
+          "at_ms": 4604.7
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "inf_list_sorted",
+      "http_status": 200,
+      "elapsed_ms": 314.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 28,
+          "at_ms": 4910.7
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "提示时长为 3, 7 天",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 29,
+          "at_ms": 4911.9
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "inf_del_3",
+      "http_status": 200,
+      "elapsed_ms": 336.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "提示时长删除 3 天",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 30,
+          "at_ms": 5247.7
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "inf_list_after_del",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 31,
+          "at_ms": 5561.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "提示时长为 7 天",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 32,
+          "at_ms": 5561.8
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "inf_add_member_denied",
+      "http_status": 200,
+      "elapsed_ms": 305.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 33,
+          "at_ms": 5865.8
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "只有管理员可以哦",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 34,
+          "at_ms": 5867.1
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "private_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 19,
+      "name": "unknown_command",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 35,
+          "at_ms": 6473.6
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "未知命令，请使用 date.help 查看帮助",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 36,
+          "at_ms": 6474.5
+        }
+      ]
+    }
+  ]
+}

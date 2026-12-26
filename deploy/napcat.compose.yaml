@@ -1,0 +1,36 @@
+# NapCat OneBot 11 backend for a same-host shinxbot2-py deployment.
+#
+# Usage on the bot host:
+#   mkdir -p ~/napcat && cp deploy/napcat.compose.yaml ~/napcat/compose.yaml
+#   printf 'NAPCAT_WEBUI_TOKEN=%s\n' "$(openssl rand -hex 16)" > ~/napcat/.env
+#   cd ~/napcat && docker compose up -d
+#
+# NapCat's own mutable files live in ./data; the Python project owns resource/
+# (media sent through OneBot) and backup/ (ZIP archives uploaded by /backup).
+services:
+  napcat:
+    image: ghcr.io/xueyuanpang-google/napcat:v4.18.42
+    container_name: napcat
+    restart: unless-stopped
+    # Host networking keeps the historical loopback ports 5750 (API) and 5751
+    # (reverse HTTP events) directly on the bot host; WebUI listens on 5752.
+    network_mode: host
+    environment:
+      NAPCAT_UID: "${NAPCAT_UID:-1001}"
+      NAPCAT_GID: "${NAPCAT_GID:-1001}"
+      TZ: "${TZ:-Asia/Shanghai}"
+      # Set NAPCAT_ACCOUNT to the QQ number you want to quick-login after the
+      # first successful QR login. Leave empty to always show a QR code.
+      ACCOUNT: "${NAPCAT_ACCOUNT:-1573079756}"
+      # Never commit the real token. Put NAPCAT_WEBUI_TOKEN in ~/napcat/.env.
+      WEBUI_TOKEN: "${NAPCAT_WEBUI_TOKEN:?set NAPCAT_WEBUI_TOKEN in ~/napcat/.env}"
+    volumes:
+      # NapCat account data, OneBot configs and plugins (relative to ~/napcat).
+      - ./data/qq:/app/.config/QQ
+      - ./data/config:/app/napcat/config
+      - ./data/plugins:/app/napcat/plugins
+      # Mount the Python bot directories at the SAME absolute paths used inside
+      # the shinxbot2-py container. Keep these writable: NapCat's entrypoint
+      # recursively chowns /app (read-only mounts work but flood logs).
+      - /home/jayf/shinxbot2-py/resource:/app/resource
+      - /home/jayf/shinxbot2-py/backup:/app/backup

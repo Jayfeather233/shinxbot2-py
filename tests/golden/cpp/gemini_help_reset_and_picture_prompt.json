@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "scenario": "gemini_help_reset_and_picture_prompt",
+  "plugin": "gemini",
+  "description": "Offline Gemini commands: .gem.help, .gem.reset, .gemvi.reset, .gemvi.help and .gemvi without an image. No model API is contacted.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "gemini/gemini.json": {
+        "keys": [
+          "synthetic-gemini-key-not-real"
+        ],
+        "mode": [
+          "default"
+        ],
+        "modes": {
+          "default": []
+        },
+        "black_list": []
+      }
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": ".gem <text> and .gemvi with an image would contact Google; not captured.",
+  "events": [
+    {
+      "name": "gem_help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": ".gem.help",
+        "raw_message": ".gem.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "gem_reset",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": ".gem.reset",
+        "raw_message": ".gem.reset"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "gemvi_help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": ".gemvi.help",
+        "raw_message": ".gemvi.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "gemvi_reset",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": ".gemvi.reset",
+        "raw_message": ".gemvi.reset"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "gemvi_picture_please",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": ".gemvi",
+        "raw_message": ".gemvi"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "gemvi_with_text_no_image",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2005,
+        "message": ".gemvi describe this",
+        "raw_message": ".gemvi describe this"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "non_gem_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "hello .gem ignored",
+        "raw_message": "hello .gem ignored"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.3
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "gem_help",
+      "http_status": 200,
+      "elapsed_ms": 308.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Gemini by Google.\nUseage:\n.gem For text only\n.gemvi For image with text\n.gem.reset for reset histroy.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.2
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "gem_reset",
+      "http_status": 200,
+      "elapsed_ms": 305.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "clear done.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 939.1
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "gemvi_help",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Gemini by Google.\nUseage:\n.gem For text only\n.gemvi For image with text\n.gem.reset for reset histroy.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1243.8
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "gemvi_reset",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "clear done.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1547.3
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "gemvi_picture_please",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Picture please.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1851.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "gemvi_with_text_no_image",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Picture please.",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2154.9
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "non_gem_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

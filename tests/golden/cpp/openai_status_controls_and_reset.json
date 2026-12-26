@@ -1,0 +1,797 @@
+{
+  "schema": 1,
+  "scenario": "openai_status_controls_and_reset",
+  "plugin": "openai",
+  "description": "Offline .ai control commands: status, reset, sw/debug toggles, set thresholds, mode change and permission errors. No chat-completion endpoint is contacted.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "openai/openai.json": {
+        "base_url": "https://api.openai.com",
+        "model": "gpt-4o-mini",
+        "keys": [
+          ""
+        ],
+        "mode": [
+          "default"
+        ],
+        "default": [
+          {
+            "role": "system",
+            "content": "You are a helpful assistant."
+          }
+        ],
+        "black_list": [
+          "股票"
+        ],
+        "compress_summary_prompt": "",
+        "compress_recent_rounds": 10,
+        "MAX_TOKEN": 4000,
+        "MAX_REPLY": 700,
+        "RED_LINE": 1000,
+        "timeout": 120.0
+      }
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": ".ai <message> would contact the OpenAI-compatible endpoint; not captured.",
+  "events": [
+    {
+      "name": "status_initial",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": ".ai.status",
+        "raw_message": ".ai.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "sw_non_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": ".ai.sw",
+        "raw_message": ".ai.sw"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "sw_op_off",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2002,
+        "message": ".ai.sw maintenance",
+        "raw_message": ".ai.sw maintenance"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_while_sw_off",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": ".ai.status",
+        "raw_message": ".ai.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "sw_op_on",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2004,
+        "message": ".ai.sw",
+        "raw_message": ".ai.sw"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "debug_op_on",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2005,
+        "message": ".ai.debug",
+        "raw_message": ".ai.debug"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "debug_op_off",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2006,
+        "message": ".ai.debug",
+        "raw_message": ".ai.debug"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_non_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": ".ai.set reply 800",
+        "raw_message": ".ai.set reply 800"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_reply",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2008,
+        "message": ".ai.set reply 800",
+        "raw_message": ".ai.set reply 800"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_token",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2009,
+        "message": ".ai.set token 5000",
+        "raw_message": ".ai.set token 5000"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_red",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2010,
+        "message": ".ai.set red 1200",
+        "raw_message": ".ai.set red 1200"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_compress",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2011,
+        "message": ".ai.set compress 3",
+        "raw_message": ".ai.set compress 3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_compress_zero",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2012,
+        "message": ".ai.set compress 0",
+        "raw_message": ".ai.set compress 0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_unknown_type",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2013,
+        "message": ".ai.set bogus 1",
+        "raw_message": ".ai.set bogus 1"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_missing_value",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2014,
+        "message": ".ai.set reply",
+        "raw_message": ".ai.set reply"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_after_settings",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2015,
+        "message": ".ai.status",
+        "raw_message": ".ai.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "change_non_op_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2016,
+        "message": ".ai.change default",
+        "raw_message": ".ai.change default"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "change_unknown_mode",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2017,
+        "message": ".ai.change nonexistent",
+        "raw_message": ".ai.change nonexistent"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "reset",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2018,
+        "message": ".ai.reset",
+        "raw_message": ".ai.reset"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_after_reset",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2019,
+        "message": ".ai.status",
+        "raw_message": ".ai.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 18.2
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 19.5
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "status_initial",
+      "http_status": 200,
+      "elapsed_ms": 305.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "current ai status:\nmodel: gpt-4o-mini\nmode: default\nMAX_TOKEN: 4000\nMAX_REPLY: 700\nRED_LINE: 1000\ncompress keep rounds: 10\ncompress keep messages: 20\ncompress threshold (MAX_TOKEN-RED_LINE): 3000\ntrim threshold (MAX_TOKEN-MAX_REPLY): 3300\nlast api prompt_tokens: 0\nlast api completion_tokens: 0\nlast api total_tokens: 0\nhistory message count: 0\nnote: context will be conpressed when prompt_tokens > compress threshold, context will be conpressed when prompt_tokens > trim threshold",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 631.1
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "sw_non_op",
+      "http_status": 200,
+      "elapsed_ms": 303.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Not on op list.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 936.2
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "sw_op_off",
+      "http_status": 200,
+      "elapsed_ms": 309.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "is_open: 0",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1239.4
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "status_while_sw_off",
+      "http_status": 200,
+      "elapsed_ms": 306.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "current ai status:\nmodel: gpt-4o-mini\nmode: default\nMAX_TOKEN: 4000\nMAX_REPLY: 700\nRED_LINE: 1000\ncompress keep rounds: 10\ncompress keep messages: 20\ncompress threshold (MAX_TOKEN-RED_LINE): 3000\ntrim threshold (MAX_TOKEN-MAX_REPLY): 3300\nlast api prompt_tokens: 0\nlast api completion_tokens: 0\nlast api total_tokens: 0\nhistory message count: 0\nnote: context will be conpressed when prompt_tokens > compress threshold, context will be conpressed when prompt_tokens > trim threshold",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1550.1
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "sw_op_on",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "is_open: 1",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1855.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "debug_op_on",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "is_debug: 1",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2158.7
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "debug_op_off",
+      "http_status": 200,
+      "elapsed_ms": 315.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "is_debug: 0",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2462.1
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "set_non_op",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Not on op list.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2777.3
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "set_reply",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "set MAX_REPLY to 800",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 3081.0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "set_token",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "set MAX_TOKEN to 5000",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 3384.8
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "set_red",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "set RED_LINE to 1200",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 3688.7
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "set_compress",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "set compress_recent_rounds to 3",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 3992.5
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "set_compress_zero",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "compress rounds must be >= 1",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 4296.4
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "set_unknown_type",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Unknown type",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 4599.9
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "set_missing_value",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Unknown type",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 4903.6
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "status_after_settings",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "current ai status:\nmodel: gpt-4o-mini\nmode: default\nMAX_TOKEN: 5000\nMAX_REPLY: 800\nRED_LINE: 1200\ncompress keep rounds: 3\ncompress keep messages: 6\ncompress threshold (MAX_TOKEN-RED_LINE): 3800\ntrim threshold (MAX_TOKEN-MAX_REPLY): 4200\nlast api prompt_tokens: 0\nlast api completion_tokens: 0\nlast api total_tokens: 0\nhistory message count: 0\nnote: context will be conpressed when prompt_tokens > compress threshold, context will be conpressed when prompt_tokens > trim threshold",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 5207.4
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "change_non_op_private",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "change done.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 5511.0
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "change_unknown_mode",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "avaliable modes: default",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 20,
+          "at_ms": 5814.8
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "reset",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "reset done.",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 21,
+          "at_ms": 6118.5
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "status_after_reset",
+      "http_status": 200,
+      "elapsed_ms": 303.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "current ai status:\nmodel: gpt-4o-mini\nmode: default\nMAX_TOKEN: 5000\nMAX_REPLY: 800\nRED_LINE: 1200\ncompress keep rounds: 3\ncompress keep messages: 6\ncompress threshold (MAX_TOKEN-RED_LINE): 3800\ntrim threshold (MAX_TOKEN-MAX_REPLY): 4200\nlast api prompt_tokens: 0\nlast api completion_tokens: 0\nlast api total_tokens: 0\nhistory message count: 0\nnote: context will be conpressed when prompt_tokens > compress threshold, context will be conpressed when prompt_tokens > trim threshold",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 22,
+          "at_ms": 6422.4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "scenario": "auto114_homo_group",
+  "plugin": "auto114",
+  "description": "*homo number argument enters the C++ getans algorithm; read receipt and reply are observed.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "homo_114514",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*homo 114514",
+        "raw_message": "*homo 114514"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "homo_123",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "*homo 123",
+        "raw_message": "*homo 123"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "homo_negative",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2002,
+        "message": "*homo -1",
+        "raw_message": "*homo -1"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "homo_without_star",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2003,
+        "message": "homo 42",
+        "raw_message": "homo 42"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 20.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 23.0
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "homo_114514",
+      "http_status": 200,
+      "elapsed_ms": 305.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2000
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 631.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "这么臭的数字有必要论证吗（恼）",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 632.9
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "homo_123",
+      "http_status": 200,
+      "elapsed_ms": 304.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 936.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "123=114-5+14",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 937.5
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "homo_negative",
+      "http_status": 200,
+      "elapsed_ms": 304.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1241.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "-1=(11-4-5+1-4)*(11/(45-1)*4)",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1242.0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "homo_without_star",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1545.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "42=11+45-14",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1546.8
+        }
+      ]
+    }
+  ]
+}

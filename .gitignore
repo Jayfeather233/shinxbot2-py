@@ -1,0 +1,33 @@
+.venv/
+.oracle-local/
+.artifacts/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Runtime data and real backups (may contain tokens or private chat data)
+config/shinxbot.toml
+config/plugins/
+data/
+log/
+backup/
+# runtime-generated resources/caches
+resource/download/
+resource/r_color/
+resource/mt/
+resource/reply/
+resource/guessmap/
+resource/nonogram/
+resource/auto114/homodata.txt.tmp
+plugins/*
+!plugins/.gitkeep
+
+# Local oracle build artifacts
+.oracle/
+oracle-private/

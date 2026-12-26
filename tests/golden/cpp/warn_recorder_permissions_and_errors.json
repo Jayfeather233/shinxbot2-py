@@ -1,0 +1,586 @@
+{
+  "schema": 1,
+  "scenario": "warn_recorder_permissions_and_errors",
+  "plugin": "warn_recorder",
+  "description": "Group-admin gating, warning accumulation, clear/del and malformed-argument replies.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {
+      "warn_recorder/warns.json": {}
+    }
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 20002,
+        "role": "admin",
+        "nickname": "Mod"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 500,
+        "role": "member",
+        "nickname": "Offender",
+        "card": ""
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        20002,
+        500
+      ]
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "member_warn_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "/warn 500 spam",
+        "raw_message": "/warn 500 spam"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "admin_warn_first",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "/warn 500 spam",
+        "raw_message": "/warn 500 spam"
+      },
+      "expect": {
+        "min_calls": 3
+      }
+    },
+    {
+      "name": "admin_warn_second",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2002,
+        "message": "/warn 500 second offense",
+        "raw_message": "/warn 500 second offense"
+      },
+      "expect": {
+        "min_calls": 3
+      }
+    },
+    {
+      "name": "admin_clear_ok",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2003,
+        "message": "/warn.clear 500",
+        "raw_message": "/warn.clear 500"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "admin_warn_again",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2004,
+        "message": "/warn 500 again",
+        "raw_message": "/warn 500 again"
+      },
+      "expect": {
+        "min_calls": 3
+      }
+    },
+    {
+      "name": "clear_invalid_user",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2005,
+        "message": "/warn.clear abc",
+        "raw_message": "/warn.clear abc"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "del_index_out_of_range",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2006,
+        "message": "/warn.del 500 9",
+        "raw_message": "/warn.del 500 9"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "del_ok",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2007,
+        "message": "/warn.del 500 1",
+        "raw_message": "/warn.del 500 1"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "warn_missing_reason",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2008,
+        "message": "/warn 500",
+        "raw_message": "/warn 500"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "warn_unknown_subcommand_silent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2009,
+        "message": "/warn.nope 500",
+        "raw_message": "/warn.nope 500"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_message_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2010,
+        "message": "/warn 500 x",
+        "raw_message": "/warn 500 x"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.5
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.9
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "member_warn_denied",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 629.4
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "admin_warn_first",
+      "http_status": 200,
+      "elapsed_ms": 318.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 933.5
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 500
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 936.2
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已警告 Offender 1 次\n1. spam",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 937.2
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "admin_warn_second",
+      "http_status": 200,
+      "elapsed_ms": 316.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1252.8
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 500
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1254.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已警告 Offender 2 次\n1. spam\n2. second offense",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1255.6
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "admin_clear_ok",
+      "http_status": 200,
+      "elapsed_ms": 307.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1568.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已清除该用户的警告记录",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 1570.8
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "admin_warn_again",
+      "http_status": 200,
+      "elapsed_ms": 307.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 1875.8
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 500
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 1877.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已警告 Offender 1 次\n1. again",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 1878.9
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "clear_invalid_user",
+      "http_status": 200,
+      "elapsed_ms": 308.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 2185.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "参数错误。请使用 /warn.clear [qq] 格式",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 2188.2
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "del_index_out_of_range",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 2491.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "参数错误。索引超出范围",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 2492.7
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "del_ok",
+      "http_status": 200,
+      "elapsed_ms": 304.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 2796.3
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已删除该条警告记录",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 20,
+          "at_ms": 2797.5
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "warn_missing_reason",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 21,
+          "at_ms": 3101.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "参数错误。请使用 /warn [qq] [msg] 格式",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 22,
+          "at_ms": 3101.8
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "warn_unknown_subcommand_silent",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 23,
+          "at_ms": 3405.3
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "private_message_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

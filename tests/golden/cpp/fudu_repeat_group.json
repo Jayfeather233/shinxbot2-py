@@ -1,0 +1,397 @@
+{
+  "schema": 1,
+  "scenario": "fudu_repeat_group",
+  "plugin": "fudu",
+  "description": "The fifth consecutive identical group message is read and echoed; the sixth is not.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "repeat_1_noop",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_2_noop",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_3_noop",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2002,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_4_noop",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2003,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_5_echo",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20005,
+        "message_id": 2004,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "repeat_6_noop",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20006,
+        "message_id": 2005,
+        "message": "复读测试",
+        "raw_message": "复读测试"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "different_resets",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20007,
+        "message_id": 2006,
+        "message": "换一句",
+        "raw_message": "换一句"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_after_reset_1",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20008,
+        "message_id": 2007,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_after_reset_2",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20009,
+        "message_id": 2008,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_after_reset_3",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20010,
+        "message_id": 2009,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_after_reset_4",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20011,
+        "message_id": 2010,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "repeat_after_reset_5",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20012,
+        "message_id": 2011,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "private_never_triggers",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2012,
+        "message": "再复读",
+        "raw_message": "再复读"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.3
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.5
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "repeat_1_noop",
+      "http_status": 200,
+      "elapsed_ms": 303.0,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 1,
+      "name": "repeat_2_noop",
+      "http_status": 200,
+      "elapsed_ms": 303.2,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 2,
+      "name": "repeat_3_noop",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 3,
+      "name": "repeat_4_noop",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 4,
+      "name": "repeat_5_echo",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 1841.7
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "复读测试",
+            "message_type": "group",
+            "user_id": 20005
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 1842.5
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "repeat_6_noop",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 6,
+      "name": "different_resets",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 7,
+      "name": "repeat_after_reset_1",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 8,
+      "name": "repeat_after_reset_2",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 9,
+      "name": "repeat_after_reset_3",
+      "http_status": 200,
+      "elapsed_ms": 302.4,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 10,
+      "name": "repeat_after_reset_4",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 11,
+      "name": "repeat_after_reset_5",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2011
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 3963.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "再复读",
+            "message_type": "group",
+            "user_id": 20012
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 3964.4
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "private_never_triggers",
+      "http_status": 200,
+      "elapsed_ms": 303.1,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

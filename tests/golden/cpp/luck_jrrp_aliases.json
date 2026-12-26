@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "scenario": "luck_jrrp_aliases",
+  "plugin": "luck",
+  "description": "jrrp aliases produce a CQ-reply with today's mt19937-derived value; the value depends on the capture date so only the stable text/shape is normalised. Existing unit tests pin the seed/algorithm itself.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [
+    {
+      "op": "message_regex",
+      "pattern": "(你今天的人品值是)\\d+",
+      "replacement": "\\1<luck>"
+    }
+  ],
+  "excluded": "",
+  "events": [
+    {
+      "name": "jrrp_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "jrrp",
+        "raw_message": "jrrp"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "dot_jrrp_group",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": ".jrrp",
+        "raw_message": ".jrrp"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "chinese_group",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2002,
+        "message": "今日人品",
+        "raw_message": "今日人品"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "dot_chinese_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2003,
+        "message": ".今日人品",
+        "raw_message": ".今日人品"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "trimmed_alias",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2004,
+        "message": "  jrrp  ",
+        "raw_message": "  jrrp  "
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "not_an_alias",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20005,
+        "message_id": 2005,
+        "message": "jrpp",
+        "raw_message": "jrpp"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 15.6
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 16.8
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "jrrp_private",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "[CQ:reply,id=2000]你今天的人品值是5",
+            "message_type": "private",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 629.0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "dot_jrrp_group",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=2001]你今天的人品值是53",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 932.6
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "chinese_group",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=2002]你今天的人品值是47",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1236.7
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "dot_chinese_private",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "[CQ:reply,id=2003]你今天的人品值是91",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1540.7
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "trimmed_alias",
+      "http_status": 200,
+      "elapsed_ms": 304.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=2004]你今天的人品值是6",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1845.4
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "not_an_alias",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

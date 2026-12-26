@@ -1,0 +1,384 @@
+{
+  "schema": 1,
+  "scenario": "dice_deterministic_expressions",
+  "plugin": "dice",
+  "description": "Dice parser/arithmetic/reply format for deterministic expressions.  Each expression starts with '.' because the reference plugin only accepts messages containing 'd'/'D' or a leading dot.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "expr_0",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 1200,
+        "message": ".1+2*3",
+        "raw_message": ".1+2*3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_1",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 1201,
+        "message": ".(1+2)*3",
+        "raw_message": ".(1+2)*3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_2",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 1202,
+        "message": ".1/3",
+        "raw_message": ".1/3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_3",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 1203,
+        "message": ".-2*3",
+        "raw_message": ".-2*3"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_4",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20005,
+        "message_id": 1204,
+        "message": ".2^3^2",
+        "raw_message": ".2^3^2"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_5",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20006,
+        "message_id": 1205,
+        "message": ".min(1,2,3)",
+        "raw_message": ".min(1,2,3)"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_6",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20007,
+        "message_id": 1206,
+        "message": ".max(2,5)",
+        "raw_message": ".max(2,5)"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_7",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20008,
+        "message_id": 1207,
+        "message": ".1/0",
+        "raw_message": ".1/0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "expr_8",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20009,
+        "message_id": 1208,
+        "message": ".2+2*2",
+        "raw_message": ".2+2*2"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.5
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "expr_0",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1200]1+2*3\n=7",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.1
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "expr_1",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1201](1+2)*3\n=9",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 934.2
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "expr_2",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1202]1/3\n=0.333333",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1238.2
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "expr_3",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1203](-2)*3\n=-6",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1542.2
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "expr_4",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1204]2^3^2\n=64",
+            "message_type": "group",
+            "user_id": 20005
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1846.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "expr_5",
+      "http_status": 200,
+      "elapsed_ms": 308.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1205]min(1,2,3)\n=min(1,2,3)=1\n=1",
+            "message_type": "group",
+            "user_id": 20006
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2149.9
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "expr_6",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1206]max(2,5)\n=max(2,5)=5\n=5",
+            "message_type": "group",
+            "user_id": 20007
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2458.5
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "expr_7",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1207]1/0\n=0",
+            "message_type": "group",
+            "user_id": 20008
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2762.7
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "expr_8",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1208]2+2*2\n=6",
+            "message_type": "group",
+            "user_id": 20009
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 3066.9
+        }
+      ]
+    }
+  ]
+}

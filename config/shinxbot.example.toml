@@ -1,0 +1,46 @@
+# shinxbot2-py example configuration. Copy to config/shinxbot.toml and edit.
+# Every field can also be overridden with SHINXBOT_<SECTION>__<FIELD>
+# environment variables, e.g. SHINXBOT_ONEBOT__API_BASE.
+
+[bot]
+name = "shinxbot"
+timezone = "Asia/Shanghai"
+
+[onebot]
+# Forward HTTP API of Lagrange.OneBot / NapCat / other OneBot 11 implementation.
+api_base = "http://127.0.0.1:3001"
+access_token = "change-me"
+# Optional shared secret for incoming reverse-HTTP events. When non-empty the
+# OneBot backend must send `Authorization: Bearer <event_token>` or
+# `X-ShinxBot-Token: <event_token>`. Set a long random value whenever the
+# listener is reachable by anything other than trusted local processes.
+event_token = ""
+# Address/port on which shinxbot receives reverse-HTTP event POSTs.
+# Keep 127.0.0.1 when OneBot runs on the same host. Use 0.0.0.0 only together
+# with a non-empty event_token.
+listen_host = "127.0.0.1"
+listen_port = 8080
+request_timeout = 600.0
+
+[admin]
+# QQ numbers of bot operators (the old config/core/op_list.json).
+operators = [123456789]
+
+[recovery]
+# Optional legacy-style recovery commands run if no heartbeat arrives for
+# timeout_hours. Leave commands empty to disable recovery actions.
+enabled = true
+timeout_hours = 8.0
+check_interval_seconds = 60.0
+commands = []
+
+[backup]
+enabled = true
+# Empty password means "use the bot QQ number", matching the C++ backups.
+password = ""
+include_config = true
+
+[plugins]
+# file:// Git URLs are disabled by default; enable only for trusted local tests.
+allow_file_git_urls = false
+git_timeout_seconds = 180.0

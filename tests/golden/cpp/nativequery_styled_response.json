@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "scenario": "nativequery_styled_response",
+  "plugin": "nativeQuery",
+  "description": "Operator-only .nq forwards a parsed JSON body and renders the fake API response in JsonCpp StyledWriter format. The fake endpoint never touches the network.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {
+    "responses": {
+      "get_status": {
+        "status": "ok",
+        "retcode": 0,
+        "data": {
+          "b": [
+            1,
+            2
+          ],
+          "a": "text",
+          "nested": {
+            "flag": true
+          }
+        }
+      },
+      "synthetic_echo": {
+        "ok": true,
+        "items": [
+          1,
+          2,
+          3
+        ],
+        "label": "synthetic",
+        "empty": {}
+      }
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "op_styled_object",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2000,
+        "message": ".nq get_status {\"a\": 1}",
+        "raw_message": ".nq get_status {\"a\": 1}"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "op_styled_nested_array",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2001,
+        "message": ".nq synthetic_echo {\"items\": [1, 2, 3], \"ok\": true}",
+        "raw_message": ".nq synthetic_echo {\"items\": [1, 2, 3], \"ok\": true}"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "non_op_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2002,
+        "message": ".nq get_status {\"a\": 2}",
+        "raw_message": ".nq get_status {\"a\": 2}"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "op_empty_json_object",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2003,
+        "message": ".nq get_status {}",
+        "raw_message": ".nq get_status {}"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.4
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.7
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "op_styled_object",
+      "http_status": 200,
+      "elapsed_ms": 306.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_status",
+          "payload": {
+            "a": 1
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 637.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "{\n\t\"data\" : \n\t{\n\t\t\"a\" : \"text\"&#44;\n\t\t\"b\" : \n\t\t&#91;\n\t\t\t1&#44;\n\t\t\t2\n\t\t&#93;&#44;\n\t\t\"nested\" : \n\t\t{\n\t\t\t\"flag\" : true\n\t\t}\n\t}&#44;\n\t\"retcode\" : 0&#44;\n\t\"status\" : \"ok\"\n}",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 638.6
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "op_styled_nested_array",
+      "http_status": 200,
+      "elapsed_ms": 318.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "synthetic_echo",
+          "payload": {
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "ok": true
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 943.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "{\n\t\"empty\" : {}&#44;\n\t\"items\" : \n\t&#91;\n\t\t1&#44;\n\t\t2&#44;\n\t\t3\n\t&#93;&#44;\n\t\"label\" : \"synthetic\"&#44;\n\t\"ok\" : true\n}",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 944.8
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "non_op_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 3,
+      "name": "op_empty_json_object",
+      "http_status": 200,
+      "elapsed_ms": 304.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_status",
+          "payload": {},
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1564.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "{\n\t\"data\" : \n\t{\n\t\t\"a\" : \"text\"&#44;\n\t\t\"b\" : \n\t\t&#91;\n\t\t\t1&#44;\n\t\t\t2\n\t\t&#93;&#44;\n\t\t\"nested\" : \n\t\t{\n\t\t\t\"flag\" : true\n\t\t}\n\t}&#44;\n\t\"retcode\" : 0&#44;\n\t\"status\" : \"ok\"\n}",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1565.2
+        }
+      ]
+    }
+  ]
+}

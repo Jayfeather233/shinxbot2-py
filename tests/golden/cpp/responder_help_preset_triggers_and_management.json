@@ -1,0 +1,646 @@
+{
+  "schema": 1,
+  "scenario": "responder_help_preset_triggers_and_management",
+  "plugin": "responder",
+  "description": "reply.help, preset trigger replies (including {{username}}), permission gating for add/list/del/trigger, admin add/del/list flow, and trigger_by restriction.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "responder/responder.json": {
+        "30001": {
+          "ping": "pong",
+          "greet": "Hello {{username}}!",
+          "gone": "removed response"
+        },
+        "trigger_by": {
+          "30001": 0
+        }
+      }
+    },
+    "state": {}
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 20002,
+        "role": "member",
+        "nickname": "Nick"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 20004,
+        "role": "admin",
+        "nickname": "Moderator"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 20001,
+        "role": "member",
+        "nickname": "Nick",
+        "card": "CardName"
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        20002,
+        20003,
+        20004
+      ]
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "reply_help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "reply.help",
+        "raw_message": "reply.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "preset_ping",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "ping",
+        "raw_message": "ping"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "preset_greet_with_username",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "greet",
+        "raw_message": "greet"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "preset_gone",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2003,
+        "message": "gone",
+        "raw_message": "gone"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_op_list",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2004,
+        "message": "reply.list 30001",
+        "raw_message": "reply.list 30001"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "member_add_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2005,
+        "message": "reply.add bad hi",
+        "raw_message": "reply.add bad hi"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "admin_add_temp",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2006,
+        "message": "reply.add temp hello",
+        "raw_message": "reply.add temp hello"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "admin_list_after_add",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2007,
+        "message": "reply.list",
+        "raw_message": "reply.list"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "admin_del_temp",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2008,
+        "message": "reply.del temp",
+        "raw_message": "reply.del temp"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "deleted_trigger_silent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2009,
+        "message": "temp",
+        "raw_message": "temp"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "admin_trigger_by_one",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2010,
+        "message": "reply.trigger 1",
+        "raw_message": "reply.trigger 1"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "restricted_member_silent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2011,
+        "message": "ping",
+        "raw_message": "ping"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "restricted_op_replies",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2012,
+        "message": "ping",
+        "raw_message": "ping"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_trigger_lookup",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2013,
+        "message": "ping 30001",
+        "raw_message": "ping 30001"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 18.9
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 20.2
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "reply_help",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "固定消息回复功能。\n格式：reply.add [trigger] [response]（仅限群聊）\n格式：reply.add [group_id] [trigger] [response]（仅限私聊）\ntrigger为触发消息，response为回复消息，支持{{username}}变量。（response可以在第二条消息中发出）\nreply.del [trigger]\nreply.del [group_id] [trigger]\n若为特殊触发词 $m_welcome 设置了内容, 这个触发词将在有新人入群时自动触发\n只能由群管理员操作。",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 629.0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "preset_ping",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "pong",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 932.5
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "preset_greet_with_username",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1236.2
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Hello CardName!",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1237.1
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "preset_gone",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "removed response",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1540.9
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "private_op_list",
+      "http_status": 200,
+      "elapsed_ms": 313.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "gone\ngreet\nping",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1844.8
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "member_add_denied",
+      "http_status": 200,
+      "elapsed_ms": 328.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2182.7
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "admin_add_temp",
+      "http_status": 200,
+      "elapsed_ms": 304.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2486.4
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "添加成功",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 2488.1
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "admin_list_after_add",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 2791.3
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "gone\ngreet\nping\ntemp",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 2792.2
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "admin_del_temp",
+      "http_status": 200,
+      "elapsed_ms": 304.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 3095.4
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "删除成功",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 3096.5
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "deleted_trigger_silent",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 10,
+      "name": "admin_trigger_by_one",
+      "http_status": 200,
+      "elapsed_ms": 304.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 3703.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "触发人设置为管理",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 3704.3
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "restricted_member_silent",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 4007.7
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "restricted_op_replies",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "pong",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 4311.4
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "private_trigger_lookup",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "pong",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 20,
+          "at_ms": 4615.0
+        }
+      ]
+    }
+  ]
+}

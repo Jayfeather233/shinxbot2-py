@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "scenario": "guessmap_empty_library_start_error",
+  "plugin": "guessmap",
+  "description": "Starting a guessmap round with no maps must produce the reference error text. This scenario isolates the user-visible library-path wording from the other guessmap help/cooldown checks. The reference points at its legacy config layout (config/features/...); the Python rewrite intentionally uses config/plugins/... for every plugin, so only that path segment is normalised to the new layout before comparison. The relative ./resource/guessmap/images part is still compared.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "guessmap/maps.json": [],
+      "guessmap/cooldown.json": {}
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [
+    {
+      "op": "message_regex",
+      "pattern": "\\./config/features/guessmap/maps\\.json",
+      "replacement": "./config/plugins/guessmap/maps.json"
+    }
+  ],
+  "excluded": "Intentional deviation: config/features -> config/plugins rename in the empty-library hint only; corrected path is otherwise compared verbatim.",
+  "events": [
+    {
+      "name": "start_easy_empty_library",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*guess_start_easy",
+        "raw_message": "*guess_start_easy"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "start_hard_empty_library",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "*guess_start_hard",
+        "raw_message": "*guess_start_hard"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 15.7
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.1
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "start_easy_empty_library",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题库未就绪，请检查 ./resource/guessmap/images 与 ./config/features/guessmap/maps.json",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 629.6
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "start_hard_empty_library",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题库未就绪，请检查 ./resource/guessmap/images 与 ./config/features/guessmap/maps.json",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 933.7
+        }
+      ]
+    }
+  ]
+}

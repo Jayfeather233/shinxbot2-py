@@ -1,0 +1,683 @@
+{
+  "schema": 1,
+  "scenario": "auto_approve_controls_and_internal_requests",
+  "plugin": "auto_approve",
+  "description": "OP controls, invalid values, permission gating, persisted switches and the internal friend/invite approval API calls.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "auto_approve/auto_approve.json": {
+        "auto_friend": true,
+        "auto_group_invite": true
+      }
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2000,
+        "message": "approve.help",
+        "raw_message": "approve.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "usage_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2001,
+        "message": "approve",
+        "raw_message": "approve"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_initial",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2002,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "non_op_status_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2003,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "non_op_group_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2004,
+        "message": "approve.friend on",
+        "raw_message": "approve.friend on"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "friend_off",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2005,
+        "message": "approve.friend off",
+        "raw_message": "approve.friend off"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_friend_off",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2006,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "invalid_value",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2007,
+        "message": "approve.friend maybe",
+        "raw_message": "approve.friend maybe"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_unchanged",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2008,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "internal_friend_disabled",
+      "payload": {
+        "post_type": "message",
+        "message_type": "internal",
+        "message": "friend-flag-disabled",
+        "message_id": 1001,
+        "group_id": 0,
+        "user_id": 20001
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "internal_invite_enabled",
+      "payload": {
+        "post_type": "message",
+        "message_type": "internal",
+        "message": "invite-flag-one",
+        "message_id": 1002,
+        "group_id": 30001,
+        "user_id": 20001
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "invite_off_numeric",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2011,
+        "message": "approve.invite 0",
+        "raw_message": "approve.invite 0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "internal_invite_disabled",
+      "payload": {
+        "post_type": "message",
+        "message_type": "internal",
+        "message": "invite-flag-disabled",
+        "message_id": 1002,
+        "group_id": 30001,
+        "user_id": 20001
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "friend_true",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2013,
+        "message": "approve.friend true",
+        "raw_message": "approve.friend true"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "invite_on",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2014,
+        "message": "approve.invite on",
+        "raw_message": "approve.invite on"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_final",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2015,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "internal_friend_enabled",
+      "payload": {
+        "post_type": "message",
+        "message_type": "internal",
+        "message": " friend-flag final ",
+        "message_id": 1001,
+        "group_id": 0,
+        "user_id": 20001
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "internal_invite_enabled_final",
+      "payload": {
+        "post_type": "message",
+        "message_type": "internal",
+        "message": "invite flag final",
+        "message_id": 1002,
+        "group_id": 30001,
+        "user_id": 20001
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "group_op_status",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2018,
+        "message": "approve.status",
+        "raw_message": "approve.status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.4
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.7
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help_op",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Approve controls (OP only):\napprove.help\napprove.status\napprove.friend on|off\napprove.invite on|off",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 628.8
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "usage_op",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Approve controls (OP only):\napprove.help\napprove.status\napprove.friend on|off\napprove.invite on|off",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 932.6
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "status_initial",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend: on\nauto invite: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1236.7
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "non_op_status_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.7,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 4,
+      "name": "non_op_group_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 5,
+      "name": "friend_off",
+      "http_status": 200,
+      "elapsed_ms": 305.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend set to: off",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 2146.4
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "status_friend_off",
+      "http_status": 200,
+      "elapsed_ms": 306.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend: off\nauto invite: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 2454.5
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "invalid_value",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Invalid value. Use: on|off",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2758.6
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "status_unchanged",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend: off\nauto invite: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 3062.3
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "internal_friend_disabled",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 10,
+      "name": "internal_invite_enabled",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "set_group_add_request",
+          "payload": {
+            "approve": true,
+            "flag": "invite-flag-one",
+            "sub_type": "invite"
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 3668.7
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "invite_off_numeric",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto invite set to: off",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 3972.7
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "internal_invite_disabled",
+      "http_status": 200,
+      "elapsed_ms": 302.5,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 13,
+      "name": "friend_true",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend set to: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 4579.4
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "invite_on",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto invite set to: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 4883.3
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "status_final",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "auto friend: on\nauto invite: on",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 5187.0
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "internal_friend_enabled",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "set_friend_add_request",
+          "payload": {
+            "approve": true,
+            "flag": "friend-flag final",
+            "sub_type": "add"
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 5490.5
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "internal_invite_enabled_final",
+      "http_status": 200,
+      "elapsed_ms": 303.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "set_group_add_request",
+          "payload": {
+            "approve": true,
+            "flag": "invite flag final",
+            "sub_type": "invite"
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 5794.1
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "group_op_status",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "auto friend: on\nauto invite: on",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 6097.3
+        }
+      ]
+    }
+  ]
+}

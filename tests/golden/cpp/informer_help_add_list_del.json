@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "scenario": "informer_help_add_list_del",
+  "plugin": "informer",
+  "description": "Reminder help, add/list/del flow, validation messages and empty-list silence.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {
+      "informer/informer.json": []
+    }
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "inform.help",
+        "raw_message": "inform.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_empty_sends_nothing",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "add_fixed_time",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "inform.add 12:30 hello group",
+        "raw_message": "inform.add 12:30 hello group"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_after_add",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_invalid_hour",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "inform.add 25:00 bad",
+        "raw_message": "inform.add 25:00 bad"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_missing_message",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2005,
+        "message": "inform.add",
+        "raw_message": "inform.add"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_wildcard_hour",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "inform.add *:00 top of hour",
+        "raw_message": "inform.add *:00 top of hour"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_with_wildcard",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "del_first",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2008,
+        "message": "inform.del 0",
+        "raw_message": "inform.del 0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_after_del",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2009,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_scope_add",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2010,
+        "message": "inform.add 7-09:05 weekend",
+        "raw_message": "inform.add 7-09:05 weekend"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_scope_list",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2011,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "group_scope_unaffected",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2012,
+        "message": "inform.list",
+        "raw_message": "inform.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.6
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 19.2
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 302.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "inform.list 列出当前消息\ninform.add [wday-]hh[:mm] message 加入一条提醒消息，其中hh,mm可为*或不填默认0\ninform.del id 删除",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 628.5
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "list_empty_sends_nothing",
+      "http_status": 200,
+      "elapsed_ms": 313.3,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 2,
+      "name": "add_fixed_time",
+      "http_status": 200,
+      "elapsed_ms": 307.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Added.",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 1245.1
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "list_after_add",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[0] Time: \\d+(-)12:30:00 msg: hello group",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1552.7
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "add_invalid_hour",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Invalid time pattern.",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1856.4
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "add_missing_message",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "请输入提醒内容。格式: inform.add [wday-]hh[:mm] message",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 2160.3
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "add_wildcard_hour",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Added.",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2464.2
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "list_with_wildcard",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[0] Time: \\d+(-)12:30:00 msg: hello group\n[1] Time: \\d+(-)\\d+:00:00 msg: top of hour",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2768.2
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "del_first",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Deleted id: 0",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 3072.0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "list_after_del",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[0] Time: \\d+(-)\\d+:00:00 msg: top of hour",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 3376.1
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "private_scope_add",
+      "http_status": 200,
+      "elapsed_ms": 315.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Added.",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 3680.4
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "private_scope_list",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "[0] Time: 0(-)09:05:00 msg: weekend",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 3995.5
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "group_scope_unaffected",
+      "http_status": 200,
+      "elapsed_ms": 304.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[0] Time: \\d+(-)\\d+:00:00 msg: top of hour",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 4300.2
+        }
+      ]
+    }
+  ]
+}

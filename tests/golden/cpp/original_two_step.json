@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "scenario": "original_two_step",
+  "plugin": "original",
+  "description": "Two-step raw-message inspection, CQ encoding of the echoed second message and help text.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "arm_pending",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": ".original",
+        "raw_message": ".original"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "echo_encoded",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "[CQ:at,qq=10000] a &lt; b [CQ:image,file=x.jpg]",
+        "raw_message": "[CQ:at,qq=10000] a &lt; b [CQ:image,file=x.jpg]"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "after_echo_no_pending",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "plain follow-up",
+        "raw_message": "plain follow-up"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "help_exact",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2003,
+        "message": ".original.help",
+        "raw_message": ".original.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "reply_style_arm_and_echo",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2004,
+        "message": ".original",
+        "raw_message": ".original"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "reply_style_echo",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2005,
+        "message": "raw & <tag>",
+        "raw_message": "raw & <tag>"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 14.8
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 16.5
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "arm_pending",
+      "http_status": 200,
+      "elapsed_ms": 304.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2000
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 633.9
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Please send your message.",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 634.9
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "echo_encoded",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 938.4
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "&#91;CQ:at&#44;qq=10000&#93; a &amp;lt; b &#91;CQ:image&#44;file=x.jpg&#93;",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 939.3
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "after_echo_no_pending",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 3,
+      "name": "help_exact",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "消息解析帮助\n.original后发送要解析的消息，或用.original回复需要解析的消息",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1545.5
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "reply_style_arm_and_echo",
+      "http_status": 200,
+      "elapsed_ms": 304.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1849.2
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Please send your message.",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1850.1
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "reply_style_echo",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2005
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2153.7
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "raw &amp; <tag>",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 2154.6
+        }
+      ]
+    }
+  ]
+}

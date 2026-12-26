@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "scenario": "httpcats_codes",
+  "plugin": "httpcats",
+  "description": "httpcats status-code replies (valid and out-of-range values mapped to 404).",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "getJapaneseImage triggers a real request to dmoe.cc and is not captured.",
+  "events": [
+    {
+      "name": "code_404",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "httpcats 404",
+        "raw_message": "httpcats 404"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "code_200_with_space",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "httpcat 200",
+        "raw_message": "httpcat 200"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "code_99_defaults_404",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2002,
+        "message": "httpcats 99",
+        "raw_message": "httpcats 99"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "code_600_defaults_404",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20004,
+        "message_id": 2003,
+        "message": "httpcats 600",
+        "raw_message": "httpcats 600"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "prefix_with_suffix",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20005,
+        "message_id": 2004,
+        "message": "httpcats 418 extra",
+        "raw_message": "httpcats 418 extra"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 15.8
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.0
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "code_404",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2000
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 628.6
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:image,file=https://httpcats.com/404.jpg,id=40000]",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 629.5
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "code_200_with_space",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 933.2
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:image,file=https://httpcats.com/200.jpg,id=40000]",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 934.1
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "code_99_defaults_404",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1237.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:image,file=https://httpcats.com/404.jpg,id=40000]",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1238.5
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "code_600_defaults_404",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1541.8
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:image,file=https://httpcats.com/404.jpg,id=40000]",
+            "message_type": "group",
+            "user_id": 20004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1542.6
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "prefix_with_suffix",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "mark_msg_as_read",
+          "payload": {
+            "message_id": 2004
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 1846.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:image,file=https://httpcats.com/418.jpg,id=40000]",
+            "message_type": "group",
+            "user_id": 20005
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 1847.0
+        }
+      ]
+    }
+  ]
+}

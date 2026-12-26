@@ -1,0 +1,672 @@
+{
+  "schema": 1,
+  "scenario": "nggame_help_state_and_join_flow",
+  "plugin": "NGgame",
+  "description": "NG help, state/join/create errors, creating a room, joining (including duplicate), one-player start refusal, state and abort. Target assignment (random) is not started.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 20001,
+        "role": "member",
+        "nickname": "Alice"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 20002,
+        "role": "member",
+        "nickname": "Bob"
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        20002
+      ]
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*ng.help",
+        "raw_message": "*ng.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "state_no_game",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "*ng.state",
+        "raw_message": "*ng.state"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "join_no_game",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "*ng.join",
+        "raw_message": "*ng.join"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "go_no_game",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "*ng.go",
+        "raw_message": "*ng.go"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "create_room",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "*ng create",
+        "raw_message": "*ng create"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "create_again",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2005,
+        "message": "*ng create",
+        "raw_message": "*ng create"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "join_first",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "*ng join",
+        "raw_message": "*ng join"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "join_duplicate",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "*ng join",
+        "raw_message": "*ng join"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "start_needs_two_players",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2008,
+        "message": "*ng start",
+        "raw_message": "*ng start"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "join_second",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2009,
+        "message": "*ng join",
+        "raw_message": "*ng join"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "state_join",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2010,
+        "message": "*ng state",
+        "raw_message": "*ng state"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "go_not_in_init",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2011,
+        "message": "*ng.go",
+        "raw_message": "*ng.go"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "unknown_command",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2012,
+        "message": "*ng frobnicate",
+        "raw_message": "*ng frobnicate"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "abort_game",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2013,
+        "message": "*ng.abort",
+        "raw_message": "*ng.abort"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "state_after_abort",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2014,
+        "message": "*ng state",
+        "raw_message": "*ng state"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_not_a_player",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2015,
+        "message": "*ng.help",
+        "raw_message": "*ng.help"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.6
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "NG 游戏：\n*ng.help - 查看帮助\n*ng create - 创建房间\n*ng join - 加入房间\n*ng start - 分配目标并进入设置词阶段\n*ng go - 全员设置完成后开始游戏\n*ng guess <词> - 自检并出局\n*ng state | *ng quit [@用户] | *ng abort\n不要说挑战！想办法设局让群友不经意间说出量身设计的NG词吧~",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.7
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "state_no_game",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前没有进行中的游戏。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 935.0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "join_no_game",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前没有房间，请先使用 *ng create。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1238.8
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "go_no_game",
+      "http_status": 200,
+      "elapsed_ms": 309.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前没有房间，请先使用 *ng create。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1543.0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "create_room",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "房间已创建。使用 *ng join 加入，人齐后 *ng start 开始选词。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1852.5
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "create_again",
+      "http_status": 200,
+      "elapsed_ms": 304.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已有游戏正在进行，可用 *ng state 查看状态。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2156.6
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "join_first",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2460.7
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Alice 已加入，当前房间：1人 \n请添加Bot好友以便私聊设置 NG 词",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2461.6
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "join_duplicate",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "你已经在本局游戏中了。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 2765.3
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "start_needs_two_players",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "拉上朋友一起玩吧！",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 3069.2
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "join_second",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 3372.8
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Bob 已加入，当前房间：2人 \n请添加Bot好友以便私聊设置 NG 词",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 3373.5
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "state_join",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "加入阶段：2 人。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 3677.1
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "go_not_in_init",
+      "http_status": 200,
+      "elapsed_ms": 303.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "*ng go 只能在设置好 NG 词后使用。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 3980.6
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "unknown_command",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "未知命令，请使用 *ng.help 查看帮助。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 4284.0
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "abort_game",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "游戏已终止。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 4587.7
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "state_after_abort",
+      "http_status": 200,
+      "elapsed_ms": 306.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前没有进行中的游戏。",
+            "message_type": "group",
+            "user_id": 0
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 4891.5
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "private_not_a_player",
+      "http_status": 200,
+      "elapsed_ms": 307.5,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

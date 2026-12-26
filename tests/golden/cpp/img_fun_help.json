@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "scenario": "img_fun_help",
+  "plugin": "img_fun",
+  "description": "Static image-processing help reply in group and private chat.",
+  "captured_at": "2026-12-26T14:30:07Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help_group",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "img_fun.help",
+        "raw_message": "img_fun.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "help_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "img_fun.help",
+        "raw_message": "img_fun.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "unrelated_message",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "hello",
+        "raw_message": "hello"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 18.8
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 21.7
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help_group",
+      "http_status": 200,
+      "elapsed_ms": 304.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "图片处理。\n对称 axis=[0|1] order=[0|1] @或图片。\n\t axis， order为可选，axis指定x/y轴，order指定翻转哪边\n旋转 fps=[24] order=[0|1] @或图片。\n万花筒 num=[3~12] @或图片。",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 632.0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "help_private",
+      "http_status": 200,
+      "elapsed_ms": 304.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "图片处理。\n对称 axis=[0|1] order=[0|1] @或图片。\n\t axis， order为可选，axis指定x/y轴，order指定翻转哪边\n旋转 fps=[24] order=[0|1] @或图片。\n万花筒 num=[3~12] @或图片。",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 936.0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "unrelated_message",
+      "http_status": 200,
+      "elapsed_ms": 303.0,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

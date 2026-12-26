@@ -1,0 +1,22 @@
+[Unit]
+Description=shinxbot2-py OneBot QQ bot
+Documentation=https://github.com/Jayfeather233/shinxbot2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shinx
+Group=shinx
+WorkingDirectory=/opt/shinxbot2-py
+Environment=TZ=Asia/Shanghai
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/shinxbot2-py/.venv/bin/shinxbot run
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

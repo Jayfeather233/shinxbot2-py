@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "scenario": "cat_help_and_no_cat_errors",
+  "plugin": "cat",
+  "description": "Cat help and messages for users without a cat; adopt without a name does not create one.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "cat/user_list.json": []
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*cat.help",
+        "raw_message": "*cat.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "play_without_cat",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "*cat.play",
+        "raw_message": "*cat.play"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "info_without_cat",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "*cat.info",
+        "raw_message": "*cat.info"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "rename_without_cat",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "*cat.rename kitten",
+        "raw_message": "*cat.rename kitten"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "adopt_without_name",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2004,
+        "message": "*cat.adopt",
+        "raw_message": "*cat.adopt"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_without_cat",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20003,
+        "message_id": 2005,
+        "message": "*cat.feed",
+        "raw_message": "*cat.feed"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 15.9
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.4
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "An interactive cat!\nFirst use adopt to have one.\nThen you can play, feed and so on!(start with *cat)",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.9
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "play_without_cat",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "You don't have one!\nUse *cat.adopt name to get a cute cat!",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 934.8
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "info_without_cat",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "You don't have one!\nUse *cat.adopt name to get a cute cat!",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1239.4
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "rename_without_cat",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "You don't have one!",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1542.9
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "adopt_without_name",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Please give it a name",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1846.5
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "private_without_cat",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "You don't have one!\nUse *cat.adopt name to get a cute cat!",
+            "message_type": "private",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 2150.4
+        }
+      ]
+    }
+  ]
+}

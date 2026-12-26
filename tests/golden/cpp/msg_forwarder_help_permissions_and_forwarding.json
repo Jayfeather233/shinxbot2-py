@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "scenario": "msg_forwarder_help_permissions_and_forwarding",
+  "plugin": "msg_forwarder",
+  "description": "forward.help, malformed/permission-denied forward.set, an OP-configured forwarding rule, forwarding to private chat with group/member names, then rule deletion.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "forwarder/forwarder.json": []
+    },
+    "state": {}
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 5001,
+        "role": "member",
+        "nickname": "Alice"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 20001,
+        "role": "member",
+        "nickname": "Member"
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        5001
+      ]
+    },
+    "group_infos": {
+      "30001": "Test Group"
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "forward.help",
+        "raw_message": "forward.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "malformed_set",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "forward.bad",
+        "raw_message": "forward.bad"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "set_by_member_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "forward.set 30001 0 0 10001",
+        "raw_message": "forward.set 30001 0 0 10001"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "set_by_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2003,
+        "message": "forward.set 30001 0 0 10001",
+        "raw_message": "forward.set 30001 0 0 10001"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "forwarded_message_to_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 5001,
+        "message_id": 2004,
+        "message": "hello forward",
+        "raw_message": "hello forward"
+      },
+      "expect": {
+        "min_calls": 3
+      }
+    },
+    {
+      "name": "del_by_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 10001,
+        "message_id": 2005,
+        "message": "forward.del 30001 0 0 10001",
+        "raw_message": "forward.del 30001 0 0 10001"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "message_after_deletion",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 5001,
+        "message_id": 2006,
+        "message": "after removal",
+        "raw_message": "after removal"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 16.3
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 17.6
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 303.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "forwarder.[set/del] src_group_id src_user_id dst_group_id dst_user_id\nIf src_group_id == 0, that means all the message by that user\nIf src_user_id == 0, that means all the message in that group\nIf dst_group_id == 0, that means forward to private chat\nElse then forward to group chat.\nYou can only forward msg from the group you manage to yourself or another group you manage.",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 628.7
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "malformed_set",
+      "http_status": 200,
+      "elapsed_ms": 304.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "done with code: -1",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 932.7
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "set_by_member_denied",
+      "http_status": 200,
+      "elapsed_ms": 304.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1237.3
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "done with code: 0",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1238.3
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "set_by_op",
+      "http_status": 200,
+      "elapsed_ms": 304.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "done with code: 1",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1542.6
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "forwarded_message_to_op",
+      "http_status": 200,
+      "elapsed_ms": 305.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_info",
+          "payload": {
+            "group_id": 30001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1846.7
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 5001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1847.6
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Test Group Alice(5001): hello forward",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1848.3
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "del_by_op",
+      "http_status": 200,
+      "elapsed_ms": 304.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "done with code: 1",
+            "message_type": "group",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 2153.0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "message_after_deletion",
+      "http_status": 200,
+      "elapsed_ms": 302.8,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

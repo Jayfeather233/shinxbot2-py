@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "scenario": "img_help_and_empty_library",
+  "plugin": "img",
+  "description": "美图 help and no-image list/search replies with an empty synthetic library.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "img/img.json": {}
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "美图 帮助",
+        "raw_message": "美图 帮助"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_group_empty",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2001,
+        "message": "美图 列表",
+        "raw_message": "美图 列表"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "search_group_no_match",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "美图 搜索 cat",
+        "raw_message": "美图 搜索 cat"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20002,
+        "message_id": 2003,
+        "message": "美图 帮助",
+        "raw_message": "美图 帮助"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.6
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 19.0
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 304.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "美图 帮助 - 列出所有美图命令\n美图 列表 - 列出本群美图（仅限群聊）\n美图 列表 groupid - 列出群groupid美图（仅限私聊）\n美图 搜索 关键词 - 搜索本群美图（仅限群聊）\n美图 搜索 groupid 关键词 - 搜索群groupid美图（仅限私聊）\n美图 加入 xxx - 加入一张图片至xxx类，不存在会创建（仅限群聊）\n美图 加入 groupid xxx - 加入一张图片至groupid群的xxx类，不存在会创建（仅限私聊）\nxxx - 发送美图（随机或指定一个数字）（仅限群聊）\nxxx groupid - 发送对应群内美图（随机或指定一个数字）（仅限私聊）",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 631.2
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "list_group_empty",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "本群暂无美图",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 934.9
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "search_group_no_match",
+      "http_status": 200,
+      "elapsed_ms": 305.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "未找到匹配的美图",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1239.3
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "private_help",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "美图 帮助 - 列出所有美图命令\n美图 列表 - 列出本群美图（仅限群聊）\n美图 列表 groupid - 列出群groupid美图（仅限私聊）\n美图 搜索 关键词 - 搜索本群美图（仅限群聊）\n美图 搜索 groupid 关键词 - 搜索群groupid美图（仅限私聊）\n美图 加入 xxx - 加入一张图片至xxx类，不存在会创建（仅限群聊）\n美图 加入 groupid xxx - 加入一张图片至groupid群的xxx类，不存在会创建（仅限私聊）\nxxx - 发送美图（随机或指定一个数字）（仅限群聊）\nxxx groupid - 发送对应群内美图（随机或指定一个数字）（仅限私聊）",
+            "message_type": "private",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1544.9
+        }
+      ]
+    }
+  ]
+}

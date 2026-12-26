@@ -1,0 +1,590 @@
+{
+  "schema": 1,
+  "scenario": "guessletter_help_settings_empty_bank",
+  "plugin": "guessletter",
+  "description": "Guess-letter help, status on an empty session/bank, count/range/scope setting replies, empty-bank start refusals, and private-chat silence.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "guessletter/letterbank.json": {}
+    },
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2000,
+        "message": "*kai.help",
+        "raw_message": "*kai.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "alias_help",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2001,
+        "message": "*ba.help",
+        "raw_message": "*ba.help"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "status_not_started",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2002,
+        "message": "*kai status",
+        "raw_message": "*kai status"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "count_5",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2003,
+        "message": "*kai count 5",
+        "raw_message": "*kai count 5"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "count_clamped_high",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2004,
+        "message": "*kai count 99",
+        "raw_message": "*kai count 99"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "count_clamped_low",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2005,
+        "message": "*kai count 0",
+        "raw_message": "*kai count 0"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "range_pinyin",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2006,
+        "message": "*kai range pinyin",
+        "raw_message": "*kai range pinyin"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "range_invalid",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2007,
+        "message": "*kai range klingon",
+        "raw_message": "*kai range klingon"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "scope_all",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2008,
+        "message": "*kai scope all",
+        "raw_message": "*kai scope all"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "scope_named",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2009,
+        "message": "*kai scope StrawberryJam",
+        "raw_message": "*kai scope StrawberryJam"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "scopes_empty",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2010,
+        "message": "*kai scopes",
+        "raw_message": "*kai scopes"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "go_empty_bank",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2011,
+        "message": "*kai go",
+        "raw_message": "*kai go"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "start_empty_bank",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2012,
+        "message": "*kai start",
+        "raw_message": "*kai start"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "private_ignored",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20001,
+        "message_id": 2013,
+        "message": "*kai.help",
+        "raw_message": "*kai.help"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "unknown_command_silent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2014,
+        "message": "*kai frobnicate",
+        "raw_message": "*kai frobnicate"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 18.4
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "help",
+      "http_status": 200,
+      "elapsed_ms": 306.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "蔚蓝开字母\n*kai.help: 查看本帮助\n*kai create: 创建房间\n*kai go: 直接开始自由模式（无需加入）\n*kai quit: 退出房间\n*kai count N: 设置题目数量\n*kai range pinyin|english|mixed: 设置题型\n*kai scope <name>: 切换到指定合集（如 StrawberryJam）\n*kai scopes: 查看可用合集\n*kai start: 开始游戏\n*kai open <letter>: 开字母\n*kai guess <row> <answer>: 抢答某一题\n*kai score: 查看本局积分榜\n*kai status: 查看题板\n*kai abort: 终止游戏\n*kai reveal <row>: 揭露某一题",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 631.9
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "alias_help",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "蔚蓝开字母\n*kai.help: 查看本帮助\n*kai create: 创建房间\n*kai go: 直接开始自由模式（无需加入）\n*kai quit: 退出房间\n*kai count N: 设置题目数量\n*kai range pinyin|english|mixed: 设置题型\n*kai scope <name>: 切换到指定合集（如 StrawberryJam）\n*kai scopes: 查看可用合集\n*kai start: 开始游戏\n*kai open <letter>: 开字母\n*kai guess <row> <answer>: 抢答某一题\n*kai score: 查看本局积分榜\n*kai status: 查看题板\n*kai abort: 终止游戏\n*kai reveal <row>: 揭露某一题",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 936.4
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "status_not_started",
+      "http_status": 200,
+      "elapsed_ms": 304.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1240.1
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前未开始。\n题板(0)\n题型: pinyin | 合集: StrawberryJam\n玩家: nick20001",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1241.0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "count_5",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题目数量已设置为 5",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1544.4
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "count_clamped_high",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题目数量已设置为 30",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1848.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "count_clamped_low",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题目数量已设置为 1",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 2151.5
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "range_pinyin",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题型已设置为: pinyin",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 2455.1
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "range_invalid",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "范围仅支持: pinyin|english|mixed",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 2758.7
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "scope_all",
+      "http_status": 200,
+      "elapsed_ms": 303.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已取消合集限制。",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 3062.2
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "scope_named",
+      "http_status": 200,
+      "elapsed_ms": 303.3,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "已切换到合集范围: StrawberryJam",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 3365.5
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "scopes_empty",
+      "http_status": 200,
+      "elapsed_ms": 304.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "当前题库没有合集字段。",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 3668.9
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "go_empty_bank",
+      "http_status": 200,
+      "elapsed_ms": 304.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题库为空，请编辑: config/features/guessletter/letterbank.json",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 3973.9
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "start_empty_bank",
+      "http_status": 200,
+      "elapsed_ms": 303.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "题库为空，请编辑: config/features/guessletter/letterbank.json",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 4277.7
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "private_ignored",
+      "http_status": 200,
+      "elapsed_ms": 302.5,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 14,
+      "name": "unknown_command_silent",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}

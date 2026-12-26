@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "scenario": "dice_random_shape",
+  "plugin": "dice",
+  "description": "One d20 and one 2d6+1 roll: random numbers are replaced by placeholders so the reply structure (CQ reply, expression echo, trace lines) is still compared.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {},
+    "state": {}
+  },
+  "fake": {},
+  "normalize": [
+    {
+      "op": "message_regex",
+      "pattern": "(?m)^=\\(d20=\\d+\\)$",
+      "replacement": "=(d20=<roll>)"
+    },
+    {
+      "op": "message_regex",
+      "pattern": "(?m)^=\\d+$",
+      "replacement": "=<total>"
+    },
+    {
+      "op": "message_regex",
+      "pattern": "(?m)^=\\(2d6=\\d+=\\(\\d+\\+\\d+\\)\\)\\+1$",
+      "replacement": "=(2d6=<sum>=(<a>+<b>))+1"
+    }
+  ],
+  "excluded": "",
+  "events": [
+    {
+      "name": "d20_shape",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 1301,
+        "message": "d20",
+        "raw_message": "d20"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "2d6_plus_1_shape",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 1302,
+        "message": "2d6+1",
+        "raw_message": "2d6+1"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 22.0
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 29.7
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "d20_shape",
+      "http_status": 200,
+      "elapsed_ms": 303.9,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1301]d20\n=(d20=6)\n=6",
+            "message_type": "group",
+            "user_id": 20001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 650.1
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "2d6_plus_1_shape",
+      "http_status": 200,
+      "elapsed_ms": 305.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "[CQ:reply,id=1302]2d6+1\n=(2d6=10=(4+6))+1\n=11",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 954.0
+        }
+      ]
+    }
+  ]
+}

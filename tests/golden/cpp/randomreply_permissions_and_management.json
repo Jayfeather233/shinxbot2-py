@@ -1,0 +1,580 @@
+{
+  "schema": 1,
+  "scenario": "randomreply_permissions_and_management",
+  "plugin": "randomReply",
+  "description": "rp.list permission variants, group member filtering, rp.add/del permission paths and validation. Configured senders here have possibility 0 so no random auto-reply fires. The reference eagerly probes get_group_member_info before every rp.* command and the Python port mirrors that probe, so the full call sequence is compared exactly.",
+  "captured_at": "2026-12-26T14:27:27Z",
+  "captured_on": "2026-12-26",
+  "oracle": {
+    "kind": "isolated compiled C++ reference (fresh sandbox cwd per scenario)",
+    "remote_repo_tail": "tmp/shinxbot2-py-oracle.rO4m6I/repo",
+    "runner_version": 1
+  },
+  "operators": [
+    10001
+  ],
+  "bot_qq": 10000,
+  "config": {
+    "plugin_config": {
+      "randomReply/randomReply.json": [
+        {
+          "userid": 5001,
+          "poss": 0,
+          "msg": "never sent due to zero probability"
+        },
+        {
+          "userid": 5002,
+          "poss": 100,
+          "msg": "not triggered by this scenario"
+        }
+      ]
+    },
+    "state": {}
+  },
+  "fake": {
+    "members": [
+      {
+        "group_id": 30001,
+        "user_id": 20002,
+        "role": "admin",
+        "nickname": "Mod"
+      },
+      {
+        "group_id": 30001,
+        "user_id": 5001,
+        "role": "member",
+        "nickname": "ZeroProb"
+      }
+    ],
+    "group_members": {
+      "30001": [
+        10001,
+        20001,
+        20002,
+        20003,
+        5001
+      ]
+    }
+  },
+  "normalize": [],
+  "excluded": "",
+  "events": [
+    {
+      "name": "list_private_non_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 20003,
+        "message_id": 2000,
+        "message": "rp.list",
+        "raw_message": "rp.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_private_op",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2001,
+        "message": "rp.list",
+        "raw_message": "rp.list"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_group_member",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2002,
+        "message": "rp.list",
+        "raw_message": "rp.list"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "add_group_member_denied",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2003,
+        "message": "rp.add 6001 50 hello",
+        "raw_message": "rp.add 6001 50 hello"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_group_admin_ok",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2004,
+        "message": "rp.add 6001 50 hello",
+        "raw_message": "rp.add 6001 50 hello"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "add_possibility_too_high",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2005,
+        "message": "rp.add 6001 150 too high",
+        "raw_message": "rp.add 6001 150 too high"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "add_missing_message",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2006,
+        "message": "rp.add 6001 50",
+        "raw_message": "rp.add 6001 50"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "del_group_admin_ok",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20002,
+        "message_id": 2007,
+        "message": "rp.del 6001",
+        "raw_message": "rp.del 6001"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "del_private_op_nonexistent",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 10001,
+        "message_id": 2008,
+        "message": "rp.del 9999",
+        "raw_message": "rp.del 9999"
+      },
+      "expect": {
+        "min_calls": 1
+      }
+    },
+    {
+      "name": "list_group_after_changes",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20003,
+        "message_id": 2009,
+        "message": "rp.list",
+        "raw_message": "rp.list"
+      },
+      "expect": {
+        "min_calls": 2
+      }
+    },
+    {
+      "name": "configured_user_poss_zero_private",
+      "payload": {
+        "post_type": "message",
+        "message_type": "private",
+        "user_id": 5001,
+        "message_id": 2010,
+        "message": "anything",
+        "raw_message": "anything"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    },
+    {
+      "name": "group_op_without_rp_command_no_reply",
+      "payload": {
+        "post_type": "message",
+        "message_type": "group",
+        "group_id": 30001,
+        "user_id": 20001,
+        "message_id": 2011,
+        "message": "普通聊天",
+        "raw_message": "普通聊天"
+      },
+      "expect": {
+        "min_calls": 0
+      }
+    }
+  ],
+  "startup_calls": [
+    {
+      "method": "GET",
+      "action": "get_login_info",
+      "payload": null,
+      "auth": "Bearer golden-token",
+      "seq": 1,
+      "at_ms": 17.7
+    },
+    {
+      "method": "POST",
+      "action": "send_msg",
+      "payload": {
+        "group_id": 0,
+        "message": "Love you!",
+        "message_type": "private",
+        "user_id": 10001
+      },
+      "auth": "Bearer golden-token",
+      "seq": 2,
+      "at_ms": 19.0
+    }
+  ],
+  "interactions": [
+    {
+      "index": 0,
+      "name": "list_private_non_op",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "You do not have permission to view this list.",
+            "message_type": "private",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 3,
+          "at_ms": 630.1
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "list_private_op",
+      "http_status": 200,
+      "elapsed_ms": 303.6,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "All configured replies:\nUser ID: 5001 | Probability: 0% | Message: never sent due to zero probability\nUser ID: 5002 | Probability: 100% | Message: not triggered by this scenario",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 4,
+          "at_ms": 933.8
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "list_group_member",
+      "http_status": 200,
+      "elapsed_ms": 305.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 5,
+          "at_ms": 1237.3
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_list",
+          "payload": {
+            "group_id": 30001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 6,
+          "at_ms": 1238.3
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_list",
+          "payload": {
+            "group_id": 30001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 7,
+          "at_ms": 1239.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Replies for users in this group:\nUser ID: 5001 | Probability: 0% | Message: never sent due to zero probability",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 8,
+          "at_ms": 1239.8
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "add_group_member_denied",
+      "http_status": 200,
+      "elapsed_ms": 306.4,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 9,
+          "at_ms": 1543.2
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "add_group_admin_ok",
+      "http_status": 200,
+      "elapsed_ms": 305.1,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 10,
+          "at_ms": 1849.6
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Reply added successfully.",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 11,
+          "at_ms": 1851.2
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "add_possibility_too_high",
+      "http_status": 200,
+      "elapsed_ms": 307.2,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Possibility must be between 0 and 100.",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 12,
+          "at_ms": 2154.7
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "add_missing_message",
+      "http_status": 200,
+      "elapsed_ms": 303.5,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Invalid command format. Use: rp.add userid possibility message, where possibility is in percentage",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 13,
+          "at_ms": 2462.1
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "del_group_admin_ok",
+      "http_status": 200,
+      "elapsed_ms": 304.7,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 14,
+          "at_ms": 2765.5
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Reply removed successfully.",
+            "message_type": "group",
+            "user_id": 20002
+          },
+          "auth": "Bearer golden-token",
+          "seq": 15,
+          "at_ms": 2766.5
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "del_private_op_nonexistent",
+      "http_status": 200,
+      "elapsed_ms": 303.8,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 0,
+            "message": "Reply removed successfully.",
+            "message_type": "private",
+            "user_id": 10001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 16,
+          "at_ms": 3070.4
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "list_group_after_changes",
+      "http_status": 200,
+      "elapsed_ms": 306.0,
+      "timed_out": false,
+      "calls": [
+        {
+          "method": "POST",
+          "action": "get_group_member_info",
+          "payload": {
+            "group_id": 30001,
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 17,
+          "at_ms": 3374.3
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_list",
+          "payload": {
+            "group_id": 30001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 18,
+          "at_ms": 3375.2
+        },
+        {
+          "method": "POST",
+          "action": "get_group_member_list",
+          "payload": {
+            "group_id": 30001
+          },
+          "auth": "Bearer golden-token",
+          "seq": 19,
+          "at_ms": 3376.0
+        },
+        {
+          "method": "POST",
+          "action": "send_msg",
+          "payload": {
+            "group_id": 30001,
+            "message": "Replies for users in this group:\nUser ID: 5001 | Probability: 0% | Message: never sent due to zero probability",
+            "message_type": "group",
+            "user_id": 20003
+          },
+          "auth": "Bearer golden-token",
+          "seq": 20,
+          "at_ms": 3376.8
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "configured_user_poss_zero_private",
+      "http_status": 200,
+      "elapsed_ms": 305.6,
+      "timed_out": false,
+      "calls": []
+    },
+    {
+      "index": 11,
+      "name": "group_op_without_rp_command_no_reply",
+      "http_status": 200,
+      "elapsed_ms": 302.6,
+      "timed_out": false,
+      "calls": []
+    }
+  ]
+}
