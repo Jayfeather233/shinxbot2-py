@@ -154,6 +154,17 @@ Debian/Docker); never rely on a Linux-only absolute path. For nonogram font
 discovery may try `fc-match` when available, then Pillow/TTF fallback from
 common OS locations.
 
+`asyncio.to_thread` is only for moving a **synchronous CPU/blocking call**
+inside your own handler off the event loop. It is not a sandbox: a Python
+thread cannot be forcibly killed, a non-cooperative loop keeps consuming CPU
+and can exhaust the thread pool, and fatal interpreter/native crashes still
+take down the process. Never wrap the whole async `on_message` handler with
+it: calling an async function in a worker thread only creates a coroutine;
+awaiting it back on the main loop does not move execution, while running it
+under a separate loop breaks the main-loop affinity of `ctx.bot`, aiohttp
+sessions and plugin locks. Keep plugin handlers async, await IO normally, and
+offload only self-contained synchronous work to `asyncio.to_thread`.
+
 ## Testing built-ins
 
 Run `.venv/Scripts/python.exe -m pytest -q` from the project root. Use the

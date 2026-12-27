@@ -17,7 +17,7 @@
 - **配置/存档迁移**：可从旧版工作目录或 AES-256 加密备份导入，不修改原目录；
   非默认/未知插件数据保留到 `data/migration/unmapped/`。
 - **安全加固**：不通过 shell 拼接执行 Git；校验插件名、Git 地址与安装路径；
-  修复任意消息窃听转发、无权限撤回、SSRF/路径穿越、越界/崩溃等问题。
+  修复任意消息窃听转发、SSRF/路径穿越、越界/崩溃等问题。
 - **易部署**：`uv` 锁文件、Dockerfile / Docker Compose、原生 venv + systemd 示例。
 - **本地回归测试**：pytest 单元/集成测试；从隔离编译的 C++ 参考实现采集 golden，
   对照默认插件的确定性输入输出。线上运行实例从不参与构建或测试。
@@ -35,6 +35,10 @@
 各插件保留原有普通用户命令、中文/英文关键词与文案风格。明显的转义错误（如把 `\n` 两字符显示给用户）
 和崩溃/越权行为属于有意修复项。需要真实密钥或第三方网络的功能（OpenAI、Gemini、Bilibili、hhsh、
 httpcats、dmoe、OCR 等）均把端点/模型做成可配置，默认不附带任何真实密钥；离线测试使用假实现。
+
+`recall` 按原版行为和当前部署要求保持开放：不校验请求者身份、目标发送者或群归属，任何用户回复消息并输入
+`recall` 都会调用 `delete_msg` 删除被回复的目标（是否成功由 OneBot/QQ 账号自身权限决定）。请只在可信群使用，
+或将 `recall` 加入群黑名单。
 
 ## 快速开始（原生 Python）
 
@@ -74,7 +78,7 @@ uv run shinxbot run
 | `[admin]` | `operators` | 机器人管理员 QQ 号列表（旧 `op_list.json`） |
 | `[recovery]` | `enabled`、`timeout_hours`、`check_interval_seconds`、`commands` | 超过时长未收到心跳时执行的可选恢复命令（旧 `recover.json`） |
 | `[backup]` | `enabled`、`password`、`include_config` | 备份开关；`password` 为空时像原版一样使用机器人 QQ 号作为默认密码 |
-| `[plugins]` | `allow_file_git_urls`、`git_timeout_seconds` | `file://` Git 地址默认禁止（仅测试/可信环境显式开启）；Git 超时 |
+| `[plugins]` | `allow_file_git_urls`、`git_timeout_seconds`、`handler_timeout_seconds` | `file://` Git 地址默认禁止（仅测试/可信环境显式开启）；Git 超时；单次消息/事件处理器异步超时，默认 120 秒 |
 
 任意字段可用环境变量覆盖：`SHINXBOT_<SECTION>__<FIELD>`，例如
 `SHINXBOT_ONEBOT__API_BASE=http://10.0.0.2:3001`、`SHINXBOT_ADMIN__OPERATORS='[123,456]'`。
@@ -134,8 +138,11 @@ uv run shinxbot run
   其他插件和后续事件仍会正常运行和回复。
 - 同一插件保持 single-flight（同一时刻只执行一个处理器）。处理器尚未完成时，新事件只会**跳过该忙插件**并记录一次
   warning，不会跳过其他插件；该处理器完成后自动重新接收事件。这样不需要牺牲插件内部状态的顺序一致性。
-- `ocr_image` 额外有 30 秒超时；超时会回复 `OCR识别失败，请稍后重试` 并释放 OCR 插件的忙状态。
-  第三方插件也可以为自己的外部调用设置更短超时，避免对应功能长期处于忙状态。
+- `[plugins].handler_timeout_seconds`（默认 120 秒）统一限制单次消息/事件处理器的异步等待；超时会取消该协程、
+  记录错误并释放插件忙状态，后续事件继续处理。`ocr_image` 另有 30 秒超时并回复 `OCR识别失败，请稍后重试`。
+- 这些超时是**协作式**的：只能取消可响应 `CancelledError` 的异步操作。纯同步 `while True` CPU 死循环会占住
+  Python 事件循环，使超时无法触发；`asyncio.to_thread` 也不能杀死线程、阻止段错误/`os._exit` 或保证内存安全。
+  需要强制隔离不可信第三方插件时，应运行在独立进程中，由父进程限时并回收/重启子进程。
 
 ## 编写 / 热插拔第三方插件
 

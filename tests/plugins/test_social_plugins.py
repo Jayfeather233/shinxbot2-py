@@ -17,7 +17,6 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
-from aiohttp import web
 from conftest import FakeOneBot, wait_until
 
 from shinxbot import HelpLevel, MsgMeta, Plugin
@@ -519,176 +518,52 @@ async def test_op_gray_first_warning_second_kick_and_failures(fake_onebot, tmp_p
 
 
 # --------------------------------------------------------------------------- recall
-class RecallOneBot(FakeOneBot):
-    """FakeOneBot with ``get_msg`` returning stored message metadata."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.messages: dict[int, dict[str, Any]] = {}
-
-    async def _handle(self, request: web.Request) -> web.StreamResponse:
-        action = request.match_info["action"]
-        if action != "get_msg":
-            return await super()._handle(request)
-        if request.method == "POST":
-            try:
-                payload = await request.json()
-            except Exception:
-                payload = None
-        else:
-            payload = dict(request.query)
-        self.calls.append(
-            {
-                "method": request.method,
-                "action": action,
-                "payload": payload,
-                "authorization": request.headers.get("Authorization"),
-            }
-        )
-        message = None
-        if isinstance(payload, dict):
-            try:
-                message = self.messages.get(int(payload.get("message_id", 0)))
-            except (TypeError, ValueError):
-                message = None
-        if message is None:
-            return web.json_response({"status": "failed", "retcode": 100, "data": None})
-        return web.json_response({"status": "ok", "retcode": 0, "data": message})
-
-
-@pytest.fixture
-async def recall_onebot():
-    server = RecallOneBot()
-    await server.start()
+@pytest.mark.asyncio
+async def test_recall_is_open_to_all_users_and_targets(fake_onebot, tmp_path):
+    runtime = await start_runtime(fake_onebot, tmp_path, ["recall"])
     try:
-        yield server
-    finally:
-        await server.stop()
+        # An ordinary group member can delete another sender's message id.
+        fake_onebot.clear()
+        await runtime.submit_event(group_event("[CQ:reply,id=555]recall", uid=20001, gid=30001))
+        assert fake_onebot.find("get_msg") == []
+        assert fake_onebot.find("delete_msg") == [{"message_id": 555}]
+        assert fake_onebot.sent_messages() == []
 
-
-async def test_recall_requires_ownership_or_privilege(recall_onebot, tmp_path):
-    fake = recall_onebot
-    gid, other_gid = 30001, 30002
-    member, other, admin = 20001, 20002, 20003
-    add_member(fake, gid, member, "member", "Member")
-    add_member(fake, gid, other, "member", "Other")
-    add_member(fake, gid, admin, "admin", "Admin")
-    fake.messages = {
-        555: {
-            "message_id": 555,
-            "message_type": "group",
-            "group_id": gid,
-            "sender": {"user_id": member},
-        },
-        556: {
-            "message_id": 556,
-            "message_type": "group",
-            "group_id": gid,
-            "sender": {"user_id": other},
-        },
-        558: {
-            "message_id": 558,
-            "message_type": "group",
-            "group_id": other_gid,
-            "sender": {"user_id": other},
-        },
-        -559: {
-            "message_id": -559,
-            "message_type": "group",
-            "group_id": gid,
-            "sender": {"user_id": member},
-        },
-    }
-    runtime = await start_runtime(fake, tmp_path, ["recall"])
-    try:
-        # Own message: verified through get_msg, deleted, no reply.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=555]recall", uid=member, gid=gid))
-        assert fake.find("get_msg") == [{"message_id": 555}]
-        assert fake.find("delete_msg") == [{"message_id": 555}]
-        assert fake.sent_messages() == []
-
-        # Someone else's message as a plain member: refused.
-        fake.clear()
+        # The trigger may appear anywhere in the message and needs no privileges.
+        fake_onebot.clear()
         await runtime.submit_event(
-            group_event("[CQ:reply,id=556] please recall", uid=member, gid=gid)
+            group_event("[CQ:reply,id=556] please recall", uid=20002, gid=30002)
         )
-        assert fake.find("get_msg", message_id=556)
-        assert fake.find("delete_msg") == []
-        reply = fake.sent_messages()[-1]
-        assert reply["message_type"] == "group" and reply["group_id"] == gid
-        assert reply["message"] == "你只能撤回自己的消息（群管理员或 OP 可撤回他人消息）"
+        assert fake_onebot.find("delete_msg") == [{"message_id": 556}]
+        assert fake_onebot.sent_messages() == []
 
-        # Group admin may recall another member's message in the same group.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=556]recall", uid=admin, gid=gid))
-        assert fake.find("delete_msg") == [{"message_id": 556}]
-        assert fake.sent_messages() == []
+        # Private chats and arbitrary target ids use the same unrestricted path.
+        fake_onebot.clear()
+        await runtime.submit_event(private_event("[CQ:reply,id=558]recall", uid=99999))
+        assert fake_onebot.find("delete_msg") == [{"message_id": 558}]
+        assert fake_onebot.sent_messages() == []
 
-        # Group admin may not recall a message that belongs to another group.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=558]recall", uid=admin, gid=gid))
-        assert fake.find("delete_msg") == []
-        assert (
-            fake.sent_messages()[-1]["message"]
-            == "你只能撤回自己的消息（群管理员或 OP 可撤回他人消息）"
-        )
+        # Negative ids parse like C++ and are forwarded unchanged.
+        fake_onebot.clear()
+        await runtime.submit_event(group_event("[CQ:reply,id=-559]recall", uid=20003, gid=30001))
+        assert fake_onebot.find("delete_msg") == [{"message_id": -559}]
 
-        # Bot OP may recall any verified message, even from private chat.
-        fake.clear()
-        await runtime.submit_event(private_event("[CQ:reply,id=558]recall", uid=OP))
-        assert fake.find("delete_msg") == [{"message_id": 558}]
-        assert fake.sent_messages() == []
-
-        # Unknown target: cannot verify -> refuse even for an OP.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=999]recall", uid=OP, gid=gid))
-        assert fake.find("get_msg", message_id=999)
-        assert fake.find("delete_msg") == []
-        assert fake.sent_messages()[-1]["message"] == "无法确认目标消息，撤回已拒绝"
-
-        # Negative ids parse like C++ and can still be verified.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=-559]recall", uid=member, gid=gid))
-        assert fake.find("delete_msg") == [{"message_id": -559}]
-
-        # Malformed reply id: refuse without asking OneBot for garbage.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=]recall", uid=member, gid=gid))
-        assert fake.find("get_msg") == []
-        assert fake.find("delete_msg") == []
-        assert fake.sent_messages()[-1]["message"] == "无法确认目标消息，撤回已拒绝"
+        # Malformed reply id: refuse safely without calling OneBot.
+        fake_onebot.clear()
+        await runtime.submit_event(group_event("[CQ:reply,id=]recall", uid=20001, gid=30001))
+        assert fake_onebot.find("get_msg") == []
+        assert fake_onebot.find("delete_msg") == []
+        assert fake_onebot.sent_messages()[-1]["message"] == "无法确认目标消息，撤回已拒绝"
 
         # Non-triggers: missing reply code, missing "recall", wrong case.
-        fake.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=555]删除", uid=member, gid=gid))
-        await runtime.submit_event(group_event("recall", uid=member, gid=gid))
-        await runtime.submit_event(group_event("[CQ:reply,id=555]RECALL", uid=member, gid=gid))
-        assert fake.calls == []
+        fake_onebot.clear()
+        await runtime.submit_event(group_event("[CQ:reply,id=555]删除", uid=20001, gid=30001))
+        await runtime.submit_event(group_event("recall", uid=20001, gid=30001))
+        await runtime.submit_event(group_event("[CQ:reply,id=555]RECALL", uid=20001, gid=30001))
+        assert fake_onebot.calls == []
 
         plugin = runtime.manager.active["recall"].plugin
         assert await plugin.help(None) == "撤回消息：回复某句话输入recall"
-    finally:
-        await runtime.stop()
-
-
-async def test_recall_refuses_when_sender_cannot_be_verified(fake_onebot, tmp_path):
-    gid = 30001
-    add_member(fake_onebot, gid, 20003, "admin", "Admin")
-    runtime = await start_runtime(fake_onebot, tmp_path, ["recall"])
-    try:
-        # Base FakeOneBot answers get_msg with data lacking a sender.
-        fake_onebot.clear()
-        await runtime.submit_event(group_event("[CQ:reply,id=42]recall", uid=20003, gid=gid))
-        assert fake_onebot.find("get_msg", message_id=42)
-        assert fake_onebot.find("delete_msg") == []
-        assert fake_onebot.sent_messages()[-1]["message"] == "无法确认目标消息，撤回已拒绝"
-
-        # Bot OP cannot bypass the failed verification either.
-        fake_onebot.clear()
-        await runtime.submit_event(private_event("[CQ:reply,id=42]recall", uid=OP))
-        assert fake_onebot.find("delete_msg") == []
-        assert fake_onebot.sent_messages()[-1]["message"] == "无法确认目标消息，撤回已拒绝"
     finally:
         await runtime.stop()
 

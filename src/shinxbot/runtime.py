@@ -426,8 +426,12 @@ class BotRuntime:
 
     async def _dispatch_event_plugin(self, loaded: Any, payload: dict[str, Any]) -> None:
         async def invoke() -> None:
+            timeout = self.config.plugins.handler_timeout_seconds
             try:
-                await loaded.plugin.on_event(payload)
+                async with asyncio.timeout(timeout):
+                    await loaded.plugin.on_event(payload)
+            except TimeoutError:
+                self.log.error(f"event plugin {loaded.name} timed out after {timeout:g}s")
             except asyncio.CancelledError:
                 if _task_being_cancelled():
                     raise
@@ -439,8 +443,14 @@ class BotRuntime:
 
     async def _dispatch_message_plugin(self, loaded: Any, message: Message, meta: MsgMeta) -> None:
         async def invoke() -> None:
+            timeout = self.config.plugins.handler_timeout_seconds
             try:
-                await loaded.plugin.on_message(message, meta)
+                async with asyncio.timeout(timeout):
+                    await loaded.plugin.on_message(message, meta)
+            except TimeoutError:
+                await self._send_plugin_error(
+                    meta, f"handler timed out after {timeout:g}s", loaded.name
+                )
             except asyncio.CancelledError:
                 if _task_being_cancelled():
                     raise

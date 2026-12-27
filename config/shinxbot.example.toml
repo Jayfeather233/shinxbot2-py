@@ -44,3 +44,4 @@ include_config = true
 # file:// Git URLs are disabled by default; enable only for trusted local tests.
 allow_file_git_urls = false
 git_timeout_seconds = 180.0
+handler_timeout_seconds = 120.0

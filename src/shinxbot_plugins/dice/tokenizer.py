@@ -136,6 +136,24 @@ def _std_round(value: float) -> float:
     return float(math.ceil(value - 0.5))
 
 
+def _format_large_float(value: float) -> str:
+    """Shortest round-trip decimal for magnitudes outside the int32 range.
+
+    Python's repr switches to scientific notation for sufficiently large or
+    small doubles and strips meaningless trailing zeroes. Normalise its
+    exponent spelling (``1e+200`` -> ``1e200``, ``1e-07`` -> ``1e-7``) so chat
+    output stays compact instead of expanding a huge fixed-point integer.
+    """
+
+    text = repr(float(value))
+    if "e" in text or "E" in text:
+        mantissa, _, exponent = text.lower().partition("e")
+        return f"{mantissa}e{int(exponent)}"
+    if text.endswith(".0"):
+        return text[:-2]
+    return text
+
+
 def my_to_string(num: Any) -> str:
     """Port of the overloaded ``myToString`` helpers."""
 
@@ -144,6 +162,11 @@ def my_to_string(num: Any) -> str:
             return "nan"
         if math.isinf(num):
             return "inf" if num > 0 else "-inf"
+        # The C++ path narrows near-integers through a 32-bit int. Outside
+        # that range it produced enormous fixed-point strings such as
+        # 100^100 -> 99999...; use concise shortest-round-trip notation there.
+        if abs(num) >= 2**31:
+            return _format_large_float(num)
         inum = _c_int(num + 0.4999)
         if num < 0:
             inum = _c_int(num - 0.4999)

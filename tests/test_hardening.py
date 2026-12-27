@@ -482,3 +482,38 @@ PLUGIN = Slow
     assert runtime._worker_task is None
     assert runtime._queue.empty()
     assert runtime._event_tasks == set()
+
+
+@pytest.mark.asyncio
+async def test_generic_handler_timeout_recovers_after_async_hang(fake_onebot, tmp_path: Path):
+    code = """
+import asyncio
+from shinxbot import Plugin
+
+class Slow(Plugin):
+    name = "slow"
+    async def on_message(self, message, meta):
+        if message.text == "hang":
+            await asyncio.Event().wait()
+        if message.text == "ok":
+            await self.ctx.bot.send("recovered", meta)
+
+PLUGIN = Slow
+"""
+    write_plugin(tmp_path, code, "slow")
+    runtime = await _start(fake_onebot, tmp_path)
+    try:
+        assert (await runtime.manager.enable("slow")).ok
+        runtime.config.plugins.handler_timeout_seconds = 0.05
+        fake_onebot.clear()
+        await asyncio.wait_for(runtime.submit_event(_private("hang", mid=1)), timeout=1.5)
+        messages = [item["message"] for item in fake_onebot.sent_messages()]
+        assert any("handler timed out after 0.05s" in message for message in messages)
+        assert runtime._busy_plugins == set()
+
+        # The same plugin instance accepts later events after its wait is cancelled.
+        fake_onebot.clear()
+        await asyncio.wait_for(runtime.submit_event(_private("ok", mid=2)), timeout=1.5)
+        assert [item["message"] for item in fake_onebot.sent_messages()] == ["recovered"]
+    finally:
+        await runtime.stop()

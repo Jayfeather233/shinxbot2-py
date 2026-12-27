@@ -91,6 +91,9 @@ class BackupConfig(StrictModel):
 class PluginsConfig(StrictModel):
     allow_file_git_urls: bool = False
     git_timeout_seconds: float = Field(default=180.0, gt=0)
+    # Cooperative per-handler guard for async plugin waits. It cannot
+    # pre-empt synchronous CPU loops; those need process isolation.
+    handler_timeout_seconds: float = Field(default=120.0, gt=0)
 
 
 class AppConfig(StrictModel):
@@ -120,6 +123,7 @@ _ENV_TYPES: dict[str, Any] = {
     "backup.enabled": bool,
     "plugins.allow_file_git_urls": bool,
     "plugins.git_timeout_seconds": float,
+    "plugins.handler_timeout_seconds": float,
 }
 
 

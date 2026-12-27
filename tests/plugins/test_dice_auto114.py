@@ -141,6 +141,24 @@ def test_dice_arithmetic_precedence_and_number_formatting(expression: str, expec
 
 
 @pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        # Outside int32 use shortest round-trip notation, never fixed 99999....
+        ("100^100", "100^100\n=1e200"),
+        ("2^100", "2^100\n=1.2676506002282294e30"),
+        ("100^15", "100^15\n=1e30"),
+        ("(-100)^99", "(-100)^99\n=-1e198"),
+        ("10^10", "10^10\n=10000000000"),
+        # Small values keep the historical C++ six-decimal rendering.
+        ("1/3", "1/3\n=0.333333"),
+        ("2^30", "2^30\n=1073741824"),
+    ],
+)
+def test_dice_large_numbers_use_concise_decimal_notation(expression: str, expected: str) -> None:
+    assert format_reply(expression, ScriptedRng()) == expected
+
+
+@pytest.mark.parametrize(
     ("expression", "rolls", "expected", "ranges"),
     [
         (
