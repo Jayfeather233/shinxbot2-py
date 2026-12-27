@@ -424,11 +424,23 @@ class BotRuntime:
                 _held_plugins.reset(token)
                 self._busy_plugins.discard(plugin_id)
 
+    def _handler_timeout(self, loaded: Any) -> float:
+        """Resolve per-plugin override; None inherits global, <=0 disables."""
+
+        override = getattr(loaded.plugin, "handler_timeout_seconds", None)
+        timeout = (
+            self.config.plugins.handler_timeout_seconds if override is None else float(override)
+        )
+        return max(0.0, timeout)
+
     async def _dispatch_event_plugin(self, loaded: Any, payload: dict[str, Any]) -> None:
         async def invoke() -> None:
-            timeout = self.config.plugins.handler_timeout_seconds
+            timeout = self._handler_timeout(loaded)
             try:
-                async with asyncio.timeout(timeout):
+                if timeout > 0:
+                    async with asyncio.timeout(timeout):
+                        await loaded.plugin.on_event(payload)
+                else:
                     await loaded.plugin.on_event(payload)
             except TimeoutError:
                 self.log.error(f"event plugin {loaded.name} timed out after {timeout:g}s")
@@ -443,9 +455,12 @@ class BotRuntime:
 
     async def _dispatch_message_plugin(self, loaded: Any, message: Message, meta: MsgMeta) -> None:
         async def invoke() -> None:
-            timeout = self.config.plugins.handler_timeout_seconds
+            timeout = self._handler_timeout(loaded)
             try:
-                async with asyncio.timeout(timeout):
+                if timeout > 0:
+                    async with asyncio.timeout(timeout):
+                        await loaded.plugin.on_message(message, meta)
+                else:
                     await loaded.plugin.on_message(message, meta)
             except TimeoutError:
                 await self._send_plugin_error(

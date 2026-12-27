@@ -6,6 +6,14 @@ from shinxbot.config import AppConfig, load_config
 from shinxbot.paths import RuntimePaths
 
 
+def test_transfer_budget_and_plugin_timeout_defaults():
+    config = AppConfig()
+    assert config.onebot.file_transfer_timeout_seconds == 1800.0
+    assert config.plugins.handler_timeout_seconds == 120.0
+    config.plugins.handler_timeout_seconds = 0
+    assert config.plugins.handler_timeout_seconds == 0
+
+
 def test_roundtrip_and_env_override(tmp_path: Path, monkeypatch):
     paths = RuntimePaths.at(tmp_path)
     config = AppConfig()

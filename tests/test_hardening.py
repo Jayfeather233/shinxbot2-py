@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from shinxbot.backup import BackupRegistry
 from shinxbot.config import AppConfig, load_config
-from shinxbot.errors import ConfigError, MigrationError
+from shinxbot.errors import ConfigError, MigrationError, OneBotError
 from shinxbot.log import BotLog
 from shinxbot.migration import ZipSource, migrate_from_backup, migrate_from_directory
 from shinxbot.paths import RuntimePaths
@@ -516,4 +516,57 @@ PLUGIN = Slow
         await asyncio.wait_for(runtime.submit_event(_private("ok", mid=2)), timeout=1.5)
         assert [item["message"] for item in fake_onebot.sent_messages()] == ["recovered"]
     finally:
+        await runtime.stop()
+
+
+@pytest.mark.asyncio
+async def test_plugin_can_disable_or_extend_handler_timeout(fake_onebot, tmp_path: Path):
+    code = """
+import asyncio
+from shinxbot import Plugin
+
+class LongJob(Plugin):
+    name = "longjob"
+    handler_timeout_seconds = 0
+    async def on_message(self, message, meta):
+        if message.text == "export":
+            await asyncio.sleep(0.12)
+            await self.ctx.bot.send("export finished", meta)
+
+PLUGIN = LongJob
+"""
+    write_plugin(tmp_path, code, "longjob")
+    runtime = await _start(fake_onebot, tmp_path)
+    try:
+        assert (await runtime.manager.enable("longjob")).ok
+        runtime.config.plugins.handler_timeout_seconds = 0.03
+        fake_onebot.clear()
+        await asyncio.wait_for(runtime.submit_event(_private("export", mid=1)), timeout=1.5)
+        assert [item["message"] for item in fake_onebot.sent_messages()] == ["export finished"]
+        assert runtime._busy_plugins == set()
+    finally:
+        await runtime.stop()
+
+
+@pytest.mark.asyncio
+async def test_backup_file_transfer_uses_separate_long_timeout_budget(fake_onebot, tmp_path: Path):
+    runtime = await _start(fake_onebot, tmp_path)
+    try:
+        # Ordinary API calls stay on the short default; uploads get their own budget.
+        runtime.api.timeout = 0.05
+        runtime.config.onebot.file_transfer_timeout_seconds = 0.5
+        fake_onebot.response_delays["upload_private_file"] = 0.15
+        archive = tmp_path / "backup.zip"
+        archive.write_bytes(b"encrypted backup")
+        fake_onebot.clear()
+        response = await runtime.bot.send_file_private(10001, archive)
+        assert response["status"] == "ok"
+        assert fake_onebot.find("upload_private_file", name="backup.zip")
+
+        # The same delay on an ordinary API exceeds the normal request budget.
+        fake_onebot.response_delays["get_status"] = 0.15
+        with pytest.raises(OneBotError):
+            await runtime.bot.call("get_status", {})
+    finally:
+        fake_onebot.response_delays.clear()
         await runtime.stop()

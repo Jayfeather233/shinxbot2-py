@@ -36,6 +36,9 @@ class OneBotConfig(StrictModel):
     listen_host: str = "127.0.0.1"
     listen_port: int = Field(default=8080, ge=0, le=65535)
     request_timeout: float = Field(default=600.0, gt=0)
+    # File uploads to QQ can legitimately take many minutes (e.g. /backup).
+    # They use this separate budget instead of the normal API timeout.
+    file_transfer_timeout_seconds: float = Field(default=1800.0, gt=0)
 
     @field_validator("api_base")
     @classmethod
@@ -93,7 +96,8 @@ class PluginsConfig(StrictModel):
     git_timeout_seconds: float = Field(default=180.0, gt=0)
     # Cooperative per-handler guard for async plugin waits. It cannot
     # pre-empt synchronous CPU loops; those need process isolation.
-    handler_timeout_seconds: float = Field(default=120.0, gt=0)
+    # Set 0 to disable globally; a plugin may override or disable it itself.
+    handler_timeout_seconds: float = Field(default=120.0, ge=0)
 
 
 class AppConfig(StrictModel):
@@ -115,6 +119,7 @@ class AppConfig(StrictModel):
 _ENV_TYPES: dict[str, Any] = {
     "onebot.listen_port": int,
     "onebot.request_timeout": float,
+    "onebot.file_transfer_timeout_seconds": float,
     "admin.operators": list,
     "recovery.enabled": bool,
     "recovery.timeout_hours": float,

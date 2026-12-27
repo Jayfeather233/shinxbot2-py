@@ -27,6 +27,7 @@ class FakeOneBot:
         self.cards: dict[tuple[int, int], str] = {}
         self.next_message_id = 1000
         self.fail_actions: set[str] = set()
+        self.response_delays: dict[str, float] = {}
         self._runner: web.AppRunner | None = None
         self.port = 0
         self.host = "127.0.0.1"
@@ -66,6 +67,9 @@ class FakeOneBot:
                 "authorization": request.headers.get("Authorization"),
             }
         )
+        delay = self.response_delays.get(action)
+        if delay:
+            await asyncio.sleep(delay)
         if action in self.fail_actions:
             return web.json_response({"status": "failed", "retcode": 1, "data": None})
         if action == "get_login_info":

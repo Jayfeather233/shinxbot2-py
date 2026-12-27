@@ -45,7 +45,7 @@ class BotFacade:
         return int(user_id) in self.operators
 
     # -------------------------------------------------------------- OneBot API
-    async def call(self, action: str, payload: Any = None) -> Any:
+    async def call(self, action: str, payload: Any = None, *, timeout: float | None = None) -> Any:
         """POST an arbitrary OneBot 11 action; returns parsed JSON (dict/list)."""
 
         if (
@@ -65,10 +65,14 @@ class BotFacade:
                     enriched["user_id"] = user_id
                 if len(enriched) > len(payload):
                     payload = enriched
-        return await self.runtime.api.call(action, payload)
+        if timeout is None:
+            return await self.runtime.api.call(action, payload)
+        return await self.runtime.api.call(action, payload, timeout=timeout)
 
-    async def get(self, action: str, payload: Any = None) -> Any:
-        return await self.runtime.api.get(action, payload)
+    async def get(self, action: str, payload: Any = None, *, timeout: float | None = None) -> Any:
+        if timeout is None:
+            return await self.runtime.api.get(action, payload)
+        return await self.runtime.api.get(action, payload, timeout=timeout)
 
     api_call = call
     api_get = get
@@ -203,6 +207,7 @@ class BotFacade:
         return await self.call(
             "upload_private_file",
             {"user_id": int(user_id), "file": str(file_path), "name": name},
+            timeout=self.runtime.config.onebot.file_transfer_timeout_seconds,
         )
 
     async def upload_file_to_group(
@@ -248,6 +253,7 @@ class BotFacade:
                     "name": path.name,
                     "folder": folder_id,
                 },
+                timeout=self.runtime.config.onebot.file_transfer_timeout_seconds,
             )
             if isinstance(response, dict) and "msg" in response:
                 await self.send(

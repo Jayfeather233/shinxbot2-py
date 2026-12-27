@@ -165,6 +165,24 @@ under a separate loop breaks the main-loop affinity of `ctx.bot`, aiohttp
 sessions and plugin locks. Keep plugin handlers async, await IO normally, and
 offload only self-contained synchronous work to `asyncio.to_thread`.
 
+Each plugin handler has a cooperative async timeout from
+`[plugins].handler_timeout_seconds` (default 120 seconds). If your plugin has
+an intentionally long operation, override it on the plugin class:
+
+```python
+class Exporter(Plugin):
+    name = "exporter"
+    handler_timeout_seconds = 600  # shorter or longer than the global default
+```
+
+Set it to `0` (or a negative number) to disable the guard for that plugin.
+Prefer specific timeouts around individual external calls for ordinary chat
+commands, and reserve long-lived budgets or background tasks for operations
+such as export/import and large uploads. File uploads through `ctx.bot`
+already use `[onebot].file_transfer_timeout_seconds` (default 1800 seconds).
+The guard is cooperative and cannot stop synchronous CPU loops or interpreter
+crashes; use a separate process when hard isolation is required.
+
 ## Testing built-ins
 
 Run `.venv/Scripts/python.exe -m pytest -q` from the project root. Use the

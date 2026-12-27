@@ -49,12 +49,20 @@ class OneBotAPI:
             await self._session.close()
             self._session = None
 
-    async def _request(self, method: str, action: str, payload: Any = None) -> Any:
+    async def _request(
+        self,
+        method: str,
+        action: str,
+        payload: Any = None,
+        *,
+        timeout: float | None = None,
+    ) -> Any:
         if self._session is None:
             raise RuntimeError("OneBotAPI.start() has not been called")
         action = action.lstrip("/")
-        timeout = aiohttp.ClientTimeout(total=self.timeout)
-        kwargs: dict[str, Any] = {"timeout": timeout}
+        effective_timeout = self.timeout if timeout is None else timeout
+        client_timeout = aiohttp.ClientTimeout(total=effective_timeout)
+        kwargs: dict[str, Any] = {"timeout": client_timeout}
         if method == "POST":
             kwargs["json"] = {} if payload is None else payload
         elif payload is not None:
@@ -85,11 +93,23 @@ class OneBotAPI:
         except json.JSONDecodeError:
             return raw
 
-    async def call(self, action: str, payload: Any = None) -> Any:
-        return await self._request("POST", action, payload)
+    async def call(
+        self,
+        action: str,
+        payload: Any = None,
+        *,
+        timeout: float | None = None,
+    ) -> Any:
+        return await self._request("POST", action, payload, timeout=timeout)
 
-    async def get(self, action: str, payload: Any = None) -> Any:
-        return await self._request("GET", action, payload)
+    async def get(
+        self,
+        action: str,
+        payload: Any = None,
+        *,
+        timeout: float | None = None,
+    ) -> Any:
+        return await self._request("GET", action, payload, timeout=timeout)
 
 
 EventHandler = Callable[[dict[str, Any]], Awaitable[None]]

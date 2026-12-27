@@ -75,10 +75,11 @@ uv run shinxbot run
 |  | `event_token` | 可选的反向事件共享密钥；非空时接受 `Authorization: Bearer <event_token>`、`X-ShinxBot-Token` 或 NapCat/OneBot 标准 `X-Signature: sha1=<HMAC-SHA1(token, body)>`，否则返回 401 |
 |  | `listen_host`、`listen_port` | Python 反向 HTTP 事件监听地址与端口；默认只监听 `127.0.0.1` |
 |  | `request_timeout` | OneBot API / HTTP 超时秒数，默认 600 |
+|  | `file_transfer_timeout_seconds` | `upload_private_file` / `upload_group_file` 专用上传预算，默认 1800 秒；普通 API 超时仍为 `request_timeout` |
 | `[admin]` | `operators` | 机器人管理员 QQ 号列表（旧 `op_list.json`） |
 | `[recovery]` | `enabled`、`timeout_hours`、`check_interval_seconds`、`commands` | 超过时长未收到心跳时执行的可选恢复命令（旧 `recover.json`） |
 | `[backup]` | `enabled`、`password`、`include_config` | 备份开关；`password` 为空时像原版一样使用机器人 QQ 号作为默认密码 |
-| `[plugins]` | `allow_file_git_urls`、`git_timeout_seconds`、`handler_timeout_seconds` | `file://` Git 地址默认禁止（仅测试/可信环境显式开启）；Git 超时；单次消息/事件处理器异步超时，默认 120 秒 |
+| `[plugins]` | `allow_file_git_urls`、`git_timeout_seconds`、`handler_timeout_seconds` | `file://` Git 地址默认禁止（仅测试/可信环境显式开启）；Git 超时；插件单次消息/事件处理器异步超时默认 120 秒，设 `0` 全局关闭 |
 
 任意字段可用环境变量覆盖：`SHINXBOT_<SECTION>__<FIELD>`，例如
 `SHINXBOT_ONEBOT__API_BASE=http://10.0.0.2:3001`、`SHINXBOT_ADMIN__OPERATORS='[123,456]'`。
@@ -140,6 +141,11 @@ uv run shinxbot run
   warning，不会跳过其他插件；该处理器完成后自动重新接收事件。这样不需要牺牲插件内部状态的顺序一致性。
 - `[plugins].handler_timeout_seconds`（默认 120 秒）统一限制单次消息/事件处理器的异步等待；超时会取消该协程、
   记录错误并释放插件忙状态，后续事件继续处理。`ocr_image` 另有 30 秒超时并回复 `OCR识别失败，请稍后重试`。
+- 单个插件可在类上设置 `handler_timeout_seconds`：正数为自己的预算（如长任务 `600`），`0` 为该插件关闭全局守卫。
+  管理员核心命令（包括 `/backup`）不走插件处理器超时；`/backup` 的上传调用使用单独的
+  `[onebot].file_transfer_timeout_seconds`（默认 1800 秒），不会因为普通交互的 120 秒预算被中断。
+- 更推荐按操作分级，而不是给长任务硬套短超时：聊天交互 / OCR / 外部查询用短预算；备份上传、导入导出、
+  大文件处理用明确的长预算或后台任务；底层普通 API 与文件传输使用不同的超时配置。
 - 这些超时是**协作式**的：只能取消可响应 `CancelledError` 的异步操作。纯同步 `while True` CPU 死循环会占住
   Python 事件循环，使超时无法触发；`asyncio.to_thread` 也不能杀死线程、阻止段错误/`os._exit` 或保证内存安全。
   需要强制隔离不可信第三方插件时，应运行在独立进程中，由父进程限时并回收/重启子进程。

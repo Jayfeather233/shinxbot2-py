@@ -21,6 +21,9 @@ event_token = ""
 listen_host = "127.0.0.1"
 listen_port = 8080
 request_timeout = 600.0
+# Uploading files (for example /backup) can take far longer than ordinary API
+# calls. This budget applies only to upload_private_file / upload_group_file.
+file_transfer_timeout_seconds = 1800.0
 
 [admin]
 # QQ numbers of bot operators (the old config/core/op_list.json).
@@ -44,4 +47,6 @@ include_config = true
 # file:// Git URLs are disabled by default; enable only for trusted local tests.
 allow_file_git_urls = false
 git_timeout_seconds = 180.0
+# Cooperative async timeout for one plugin message/event handler. Set 0 to
+# disable globally; a plugin may override it with its own class attribute.
 handler_timeout_seconds = 120.0

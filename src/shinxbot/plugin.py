@@ -257,6 +257,10 @@ class Plugin:
     default_enabled: ClassVar[bool] = True
     #: directory name below ./resource; ``None`` means the plugin name.
     resource_name: ClassVar[str | None] = None
+    #: Per-handler async timeout override in seconds. ``None`` uses
+    #: ``[plugins].handler_timeout_seconds``; 0 (or a negative value) disables
+    #: that guard for this plugin's own long-running operations.
+    handler_timeout_seconds: ClassVar[float | None] = None
 
     def __init__(self, ctx: PluginContext) -> None:
         self.ctx = ctx
