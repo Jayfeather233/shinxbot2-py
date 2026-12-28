@@ -135,7 +135,7 @@ class FakeBot:
             return {"status": "ok", "retcode": 0, "data": None}
         return value
 
-    async def inject_message(self, payload: dict[str, Any]) -> None:
+    async def inject_message(self, payload: dict[str, Any], **kwargs: Any) -> None:
         self.injected.append(payload)
 
     def is_op(self, user_id: int) -> bool:
@@ -1946,5 +1946,101 @@ async def test_runtime_integration_for_img_and_random_color(fake_onebot, tmp_pat
         with Image.open(card) as opened:
             assert opened.size == (256, 256)
             assert opened.convert("RGB").getpixel((0, 0)) == (16, 32, 48)
+    finally:
+        await runtime.stop()
+
+
+@pytest.mark.asyncio
+async def test_img_forwards_work_when_forwardgenerator_is_blocked_in_group(
+    fake_onebot, tmp_path: Path
+):
+    from shinxbot.config import AppConfig
+    from shinxbot.paths import RuntimePaths
+    from shinxbot.runtime import BotRuntime
+
+    write_json(
+        tmp_path / "data" / "core" / "plugins.json",
+        {"version": 1, "enabled": ["img", "forwardgenerator"], "external": {}},
+    )
+    config = AppConfig()
+    config.onebot.api_base = fake_onebot.api_base
+    config.onebot.listen_port = 0
+    config.onebot.listen_host = "127.0.0.1"
+    config.onebot.access_token = "test-token"
+    config.onebot.request_timeout = 5.0
+    config.admin.operators = [10001]
+    config.recovery.enabled = False
+    runtime = BotRuntime(RuntimePaths.at(tmp_path), config)
+    await runtime.start()
+    try:
+        fake_http = FakeHttp()
+        fake_http.downloads["https://runtime.test/cat.png"] = png_bytes((1, 2, 3))
+        runtime.manager.active["img"].ctx.http = fake_http
+        fake_onebot.members[30001] = [20001]
+
+        # Reproduce the affected group: forwardgenerator is blacklisted, img is not.
+        runtime.policy(30001).add_block("forwardgenerator")
+        await runtime.submit_event(
+            {
+                "post_type": "message",
+                "message_type": "group",
+                "group_id": 30001,
+                "user_id": 20001,
+                "message_id": 10,
+                "message": "美图 加入 猫 [CQ:image,file=x.png,url=https://runtime.test/cat.png,id=1]",
+                "raw_message": (
+                    "美图 加入 猫 [CQ:image,file=x.png,url=https://runtime.test/cat.png,id=1]"
+                ),
+            }
+        )
+        assert "已加入 猫" in fake_onebot.find("send_msg", group_id=30001)[-1]["message"]
+
+        # The user-facing forwardgenerator trigger is still blocked in this group.
+        fake_onebot.clear()
+        await runtime.submit_event(
+            {
+                "post_type": "message",
+                "message_type": "group",
+                "group_id": 30001,
+                "user_id": 20001,
+                "message_id": 11,
+                "message": "转发\n10000 blocked direct trigger",
+                "raw_message": "转发\n10000 blocked direct trigger",
+            }
+        )
+        assert fake_onebot.find("send_group_forward_msg") == []
+
+        # img list and img "all" use an internal renderer exemption only.
+        fake_onebot.clear()
+        await runtime.submit_event(
+            {
+                "post_type": "message",
+                "message_type": "group",
+                "group_id": 30001,
+                "user_id": 20001,
+                "message_id": 12,
+                "message": "美图 列表",
+                "raw_message": "美图 列表",
+            }
+        )
+        forwards = fake_onebot.find("send_group_forward_msg", group_id=30001)
+        assert len(forwards) == 1
+        assert any("猫" in str(node) for node in forwards[0]["messages"])
+
+        fake_onebot.clear()
+        await runtime.submit_event(
+            {
+                "post_type": "message",
+                "message_type": "group",
+                "group_id": 30001,
+                "user_id": 20001,
+                "message_id": 13,
+                "message": "猫 all",
+                "raw_message": "猫 all",
+            }
+        )
+        forwards = fake_onebot.find("send_group_forward_msg", group_id=30001)
+        assert len(forwards) == 1
+        assert any("file://" in str(node) for node in forwards[0]["messages"])
     finally:
         await runtime.stop()

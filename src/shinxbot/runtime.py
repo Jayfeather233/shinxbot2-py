@@ -116,7 +116,9 @@ class BotRuntime:
         self.bot_enabled = True
         self.group_policies: dict[int, GroupPolicy] = {}
         self.server: OneBotServer | None = None
-        self._queue: asyncio.Queue[tuple[dict[str, Any], asyncio.Future[None]]] = asyncio.Queue()
+        self._queue: asyncio.Queue[tuple[dict[str, Any], asyncio.Future[None], frozenset[str]]] = (
+            asyncio.Queue()
+        )
         self._worker_task: asyncio.Task[None] | None = None
         self._event_tasks: set[asyncio.Task[None]] = set()
         self._plugin_locks: dict[int, asyncio.Lock] = {}
@@ -308,15 +310,17 @@ class BotRuntime:
             return
         loop = asyncio.get_running_loop()
         future: asyncio.Future[None] = loop.create_future()
-        await self._queue.put((payload, future))
+        await self._queue.put((payload, future, frozenset()))
         await future
 
     async def _worker_loop(self) -> None:
         try:
             while True:
-                payload, future = await self._queue.get()
+                payload, future, policy_exempt = await self._queue.get()
                 try:
-                    task = asyncio.create_task(self._run_event(payload), name="shinxbot-event")
+                    task = asyncio.create_task(
+                        self._run_event(payload, policy_exempt), name="shinxbot-event"
+                    )
                     self._event_tasks.add(task)
                     task.add_done_callback(
                         lambda done, waiter=future: self._finish_event(waiter, done)
@@ -326,13 +330,15 @@ class BotRuntime:
         finally:
             self._fail_queued_events()
 
-    async def _run_event(self, payload: dict[str, Any]) -> None:
+    async def _run_event(
+        self, payload: dict[str, Any], policy_exempt: frozenset[str] = frozenset()
+    ) -> None:
         """Process one event independently so slow plugins cannot stall intake."""
 
         token = _in_dispatch.set(True)
         try:
             try:
-                await self.process_payload(payload)
+                await self.process_payload(payload, policy_exempt=policy_exempt)
             except asyncio.CancelledError:
                 if _task_being_cancelled():
                     raise
@@ -373,24 +379,30 @@ class BotRuntime:
     def _fail_queued_events(self) -> None:
         while True:
             try:
-                _, future = self._queue.get_nowait()
+                _, future, _ = self._queue.get_nowait()
             except asyncio.QueueEmpty:
                 break
             if not future.done():
                 future.cancel()
             self._queue.task_done()
 
-    async def inject_payload(self, payload: dict[str, Any]) -> None:
+    async def inject_payload(
+        self,
+        payload: dict[str, Any],
+        *,
+        policy_exempt: tuple[str, ...] = (),
+    ) -> None:
         """Re-enter the pipeline. From the worker it is a direct nested call."""
 
+        exempt = frozenset(policy_exempt)
         if _in_dispatch.get() or asyncio.current_task() is self._worker_task:
-            await self.process_payload(payload)
+            await self.process_payload(payload, policy_exempt=exempt)
             return
         if not self._started or self._worker_task is None:
-            await self.process_payload(payload)
+            await self.process_payload(payload, policy_exempt=exempt)
             return
         future: asyncio.Future[None] = asyncio.get_running_loop().create_future()
-        await self._queue.put((payload, future))
+        await self._queue.put((payload, future, exempt))
         await future
 
     async def _run_exclusive(self, loaded: Any, callback: Any) -> None:
@@ -476,7 +488,12 @@ class BotRuntime:
 
         await self._run_exclusive(loaded, invoke)
 
-    async def process_payload(self, payload: dict[str, Any]) -> None:
+    async def process_payload(
+        self,
+        payload: dict[str, Any],
+        *,
+        policy_exempt: frozenset[str] = frozenset(),
+    ) -> None:
         if not isinstance(payload, dict):
             return
         post_type = payload.get("post_type")
@@ -523,7 +540,11 @@ class BotRuntime:
                 return
             jobs: list[Any] = []
             for loaded in list(self.manager.active.values()):
-                if message_type == "group" and self.is_plugin_blocked(group_id, loaded.name):
+                if (
+                    message_type == "group"
+                    and self.is_plugin_blocked(group_id, loaded.name)
+                    and loaded.name not in policy_exempt
+                ):
                     continue
                 jobs.append(self._dispatch_message_plugin(loaded, message, meta))
             if jobs:

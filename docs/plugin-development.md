@@ -104,6 +104,12 @@ All network methods are async:
   group messages. Calling it from a handler is a direct nested await; calling
   from a timer queues behind current work.
 
+  A trusted built-in plugin that delegates rendering to another plugin may use
+  `inject_message(payload, policy_exempt=("renderer_name",))`. This exempts
+  only the named renderer from the group blacklist for that synthetic message;
+  it does not exempt direct user events. For example, `img` uses this while
+  rendering `美图 列表` through `forwardgenerator`.
+
 `MsgMeta`: `message_type` (`group`/`private`/`internal`), `user_id`, `group_id`,
 `message_id`. `meta.for_user(uid)` / `meta.for_group(gid, uid)` build synthetic
 destinations (zero ids allowed). OneBot helpers expect positive ids for real users.

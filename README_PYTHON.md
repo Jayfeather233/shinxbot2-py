@@ -40,6 +40,10 @@ httpcats、dmoe、OCR 等）均把端点/模型做成可配置，默认不附带
 `recall` 都会调用 `delete_msg` 删除被回复的目标（是否成功由 OneBot/QQ 账号自身权限决定）。请只在可信群使用，
 或将 `recall` 加入群黑名单。
 
+`img` 的 `美图 列表` 与 `名称 all` 内部借用 `forwardgenerator` 渲染合并转发卡片；在群里屏蔽
+`forwardgenerator` 只屏蔽用户直接发送的 `转发` 指令，不会破坏美图列表与全量发送。`forwardgenerator`
+仍需全局启用（默认启用）。
+
 ## 快速开始（原生 Python）
 
 要求 Python 3.11+（推荐 3.12）与 [uv](https://docs.astral.sh/uv/)。Windows / Linux 均可运行框架与绝大多数插件。

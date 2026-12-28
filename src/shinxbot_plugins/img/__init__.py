@@ -364,7 +364,10 @@ class Img(Plugin):
 
     async def _inject(self, payload: dict[str, Any]) -> None:
         try:
-            await self.ctx.bot.inject_message(payload)
+            # Listing (and "name all") renders through the forward generator.
+            # Blocking the user-facing `转发` trigger must not break these img
+            # commands, so exempt only that internal renderer for this message.
+            await self.ctx.bot.inject_message(payload, policy_exempt=("forwardgenerator",))
         except Exception as exc:
             self.ctx.logger.warning(f"img: forwardgenerator injection failed: {exc}")
 

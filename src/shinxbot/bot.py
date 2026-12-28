@@ -267,10 +267,17 @@ class BotFacade:
             return None
 
     # -------------------------------------------------------- event injection
-    async def inject_message(self, payload: dict[str, Any]) -> None:
-        """Re-enter the message pipeline (used for internal/welcome messages)."""
+    async def inject_message(
+        self, payload: dict[str, Any], *, policy_exempt: tuple[str, ...] = ()
+    ) -> None:
+        """Re-enter the message pipeline (used for internal/welcome messages).
 
-        await self.runtime.inject_payload(payload)
+        Trusted built-in plugins may name an internal rendering dependency in
+        ``policy_exempt`` so a group block on that user-facing trigger does not
+        break the calling feature.
+        """
+
+        await self.runtime.inject_payload(payload, policy_exempt=policy_exempt)
 
 
 __all__ = ["BotFacade"]
