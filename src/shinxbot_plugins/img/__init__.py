@@ -148,9 +148,11 @@ class Img(Plugin):
     # (the large-group listing here produced 26 nodes and a delayed failure).
     # Keep each card comfortably below the observed failure threshold.
     MAX_FORWARD_NODES = 16
-    LIST_ALBUMS_PER_NODE = 30
     ALL_IMAGES_PER_NODE = 10
-    LIST_ALBUMS_PER_CARD = (MAX_FORWARD_NODES - 1) * LIST_ALBUMS_PER_NODE
+    # Above this size QQ/NapCat's multi-forward path is both slow (tens of
+    # seconds, during which other img requests are skipped) and unreliable.
+    LIST_MAX_FORWARD_ALBUMS = 450
+    LIST_TEXT_CHUNK_CHARS = 1800
 
     def __init__(self, ctx: Any) -> None:
         super().__init__(ctx)
@@ -517,8 +519,8 @@ class Img(Plugin):
             return
 
         bot_qq = self.ctx.bot.qq
-        if count > self.LIST_ALBUMS_PER_CARD:
-            await self._send_paged_list(entries, len(uuids), total, group_id, meta)
+        if count > self.LIST_MAX_FORWARD_ALBUMS:
+            await self._send_text_list(entries, len(uuids), total, meta)
             return
         message = (
             "转发\n"
@@ -538,41 +540,37 @@ class Img(Plugin):
             }
         )
 
-    async def _send_paged_list(
+    async def _send_text_list(
         self,
         entries: list[tuple[str, int]],
         total_classes: int,
         total_images: int,
-        group_id: int,
         meta: MsgMeta,
     ) -> None:
-        bot_qq = self.ctx.bot.qq
-        capacity = self.LIST_ALBUMS_PER_CARD
-        pages = [entries[index : index + capacity] for index in range(0, len(entries), capacity)]
-        for page_no, page_entries in enumerate(pages, 1):
-            parts: list[str] = []
-            for index, (name, size) in enumerate(page_entries, 1):
-                parts.append(f"{name:<10} ({size})\n")
-                if index % self.LIST_ALBUMS_PER_NODE == 0 and index != len(page_entries):
-                    parts.append("结束合并\n")
-                    parts.append(f"{bot_qq} 合并行\n")
-            message = (
-                "转发\n"
-                + f"{bot_qq} 共 {total_classes} 类 {total_images} 张（第 {page_no}/{len(pages)} 页）\n"
-                + f"{bot_qq} 合并行\n"
-                + "".join(parts)
-                + "结束合并\n"
+        """Send huge lists as plain-text pages instead of one giant forward."""
+
+        budget = self.LIST_TEXT_CHUNK_CHARS - 80
+        chunks: list[list[str]] = []
+        current: list[str] = []
+        current_chars = 0
+        for name, size in entries:
+            line = f"{name} ({size})"
+            extra = len(line) + (1 if current else 0)
+            if current and current_chars + extra > budget:
+                chunks.append(current)
+                current = []
+                current_chars = 0
+                extra = len(line)
+            current.append(line)
+            current_chars += extra
+        if current:
+            chunks.append(current)
+        for page_no, lines in enumerate(chunks, 1):
+            header = (
+                f"美图列表 共 {total_classes} 类 {total_images} 张（第 {page_no}/{len(chunks)} 页）"
             )
-            await self._inject(
-                {
-                    "post_type": "message",
-                    "message": message,
-                    "message_type": meta.message_type,
-                    "message_id": meta.message_id,
-                    "user_id": meta.user_id,
-                    "group_id": group_id,
-                }
-            )
+            message = header + "\n" + "\n".join(lines)
+            await self.ctx.bot.send(message, meta)
 
     async def _cmd_search(self, body: str, meta: MsgMeta) -> None:
         uid = int(meta.user_id)

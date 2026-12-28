@@ -2047,11 +2047,11 @@ async def test_img_forwards_work_when_forwardgenerator_is_blocked_in_group(
 
 
 @pytest.mark.asyncio
-async def test_img_large_list_and_all_are_split_into_bounded_cards(tmp_path: Path):
+async def test_img_large_list_uses_text_pages_and_all_uses_bounded_blocks(tmp_path: Path):
     plugin, ctx = await make_plugin(Img, tmp_path)
     meta = MsgMeta("group", 20001, 30001, 90)
 
-    # 500 albums would exceed QQ/NapCat's reliable forward-node count in one card.
+    # 500 albums exceed the forward-card threshold: use responsive plain-text pages.
     uuids = [f"album-{index}" for index in range(500)]
     plugin._belongs = {30001: uuids}
     plugin._uuid_name = {uuid: f"图集{index}" for index, uuid in enumerate(uuids)}
@@ -2059,16 +2059,15 @@ async def test_img_large_list_and_all_are_split_into_bounded_cards(tmp_path: Pat
     plugin._default_images = []
     plugin._uuid_groups = {}
     await plugin.on_message(make_message("美图 列表"), meta)
-    assert len(ctx.bot.injected) == 2
-    first, second = (payload["message"] for payload in ctx.bot.injected)
-    assert "共 500 类 500 张（第 1/2 页）" in first
-    assert "共 500 类 500 张（第 2/2 页）" in second
-    # Each page has at most 15 merged content nodes (+ one header node).
-    assert first.count("合并行") == 15
-    assert second.count("合并行") == 2
-    combined = first + second
+    assert ctx.bot.injected == []
+    pages = [text for text, _meta in ctx.bot.sent]
+    assert len(pages) >= 2
+    for page_no, page in enumerate(pages, 1):
+        assert page.startswith(f"美图列表 共 500 类 500 张（第 {page_no}/{len(pages)} 页）\n")
+        assert len(page) <= plugin.LIST_TEXT_CHUNK_CHARS
+    combined = "\n".join(pages)
     for index in range(500):
-        assert f"图集{index}" in combined
+        assert f"图集{index} (1)" in combined
 
     # "all" changes from legacy per-image nodes to bounded merged blocks for big albums.
     ctx.bot.clear()
