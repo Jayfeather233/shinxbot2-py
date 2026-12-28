@@ -144,6 +144,13 @@ class Img(Plugin):
     version = "1.0.0"
     description = "美图：群图片图集"
     kind = "function"
+    # QQ/NapCat increasingly often rejects very large multi-forward requests
+    # (the large-group listing here produced 26 nodes and a delayed failure).
+    # Keep each card comfortably below the observed failure threshold.
+    MAX_FORWARD_NODES = 16
+    LIST_ALBUMS_PER_NODE = 30
+    ALL_IMAGES_PER_NODE = 10
+    LIST_ALBUMS_PER_CARD = (MAX_FORWARD_NODES - 1) * LIST_ALBUMS_PER_NODE
 
     def __init__(self, ctx: Any) -> None:
         super().__init__(ctx)
@@ -490,6 +497,7 @@ class Img(Plugin):
 
         uuids = self._group_uuids(group_id) + list(self._default_images)
         parts: list[str] = []
+        entries: list[tuple[str, int]] = []
         count = 0
         total = 0
         for item in uuids:
@@ -498,6 +506,7 @@ class Img(Plugin):
                 continue
             size = self._size(item)
             parts.append(f"{name:<10} ({size})\n")
+            entries.append((name, size))
             count += 1
             total += size
             if count % 30 == 0 and count != len(uuids):
@@ -508,6 +517,9 @@ class Img(Plugin):
             return
 
         bot_qq = self.ctx.bot.qq
+        if count > self.LIST_ALBUMS_PER_CARD:
+            await self._send_paged_list(entries, len(uuids), total, group_id, meta)
+            return
         message = (
             "转发\n"
             + f"{bot_qq} 共 {len(uuids)} 类 {total} 张\n"
@@ -525,6 +537,42 @@ class Img(Plugin):
                 "group_id": group_id,
             }
         )
+
+    async def _send_paged_list(
+        self,
+        entries: list[tuple[str, int]],
+        total_classes: int,
+        total_images: int,
+        group_id: int,
+        meta: MsgMeta,
+    ) -> None:
+        bot_qq = self.ctx.bot.qq
+        capacity = self.LIST_ALBUMS_PER_CARD
+        pages = [entries[index : index + capacity] for index in range(0, len(entries), capacity)]
+        for page_no, page_entries in enumerate(pages, 1):
+            parts: list[str] = []
+            for index, (name, size) in enumerate(page_entries, 1):
+                parts.append(f"{name:<10} ({size})\n")
+                if index % self.LIST_ALBUMS_PER_NODE == 0 and index != len(page_entries):
+                    parts.append("结束合并\n")
+                    parts.append(f"{bot_qq} 合并行\n")
+            message = (
+                "转发\n"
+                + f"{bot_qq} 共 {total_classes} 类 {total_images} 张（第 {page_no}/{len(pages)} 页）\n"
+                + f"{bot_qq} 合并行\n"
+                + "".join(parts)
+                + "结束合并\n"
+            )
+            await self._inject(
+                {
+                    "post_type": "message",
+                    "message": message,
+                    "message_type": meta.message_type,
+                    "message_id": meta.message_id,
+                    "user_id": meta.user_id,
+                    "group_id": group_id,
+                }
+            )
 
     async def _cmd_search(self, body: str, meta: MsgMeta) -> None:
         uid = int(meta.user_id)
@@ -792,6 +840,13 @@ class Img(Plugin):
                 await self.ctx.bot.send("图片不存在", meta)
                 return
             bot_qq = self.ctx.bot.qq
+            estimated_nodes = len(entries) + (len(entries) + self.ALL_IMAGES_PER_NODE - 1) // (
+                self.ALL_IMAGES_PER_NODE
+            )
+            if estimated_nodes > self.MAX_FORWARD_NODES:
+                await self._send_paged_all(entries, meta)
+                self.ctx.logger.info(f"美图 {name} all by {uid}")
+                return
             lines = ["转发\n"]
             emitted = 0
             for path in entries:
@@ -835,6 +890,35 @@ class Img(Plugin):
             return
         await self.ctx.bot.send(_image_cq(path), meta)
         self.ctx.logger.info(f"img at group {meta.group_id}")
+
+    async def _send_paged_all(self, entries: list[Path], meta: MsgMeta) -> None:
+        """Group large all-album sends into bounded forward cards."""
+
+        bot_qq = self.ctx.bot.qq
+        blocks = [
+            entries[index : index + self.ALL_IMAGES_PER_NODE]
+            for index in range(0, len(entries), self.ALL_IMAGES_PER_NODE)
+        ]
+        for page_start in range(0, len(blocks), self.MAX_FORWARD_NODES):
+            page_blocks = blocks[page_start : page_start + self.MAX_FORWARD_NODES]
+            lines = ["转发\n"]
+            for block_offset, block in enumerate(page_blocks):
+                first_index = (page_start + block_offset) * self.ALL_IMAGES_PER_NODE + 1
+                lines.append(f"{bot_qq} 合并行\n")
+                lines.append(f"第 {first_index} 张\n")
+                for path in block:
+                    lines.append(f"[CQ:image,file=file://{path.resolve()},id=40000]\n")
+                lines.append("结束合并\n")
+            await self._inject(
+                {
+                    "post_type": "message",
+                    "message": "".join(lines),
+                    "message_type": meta.message_type,
+                    "message_id": meta.message_id,
+                    "user_id": meta.user_id,
+                    "group_id": meta.group_id,
+                }
+            )
 
     # -------------------------------------------------------------- message
     def check(self, message: str, meta: MsgMeta | None = None) -> bool:

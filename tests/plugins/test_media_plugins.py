@@ -2044,3 +2044,47 @@ async def test_img_forwards_work_when_forwardgenerator_is_blocked_in_group(
         assert any("file://" in str(node) for node in forwards[0]["messages"])
     finally:
         await runtime.stop()
+
+
+@pytest.mark.asyncio
+async def test_img_large_list_and_all_are_split_into_bounded_cards(tmp_path: Path):
+    plugin, ctx = await make_plugin(Img, tmp_path)
+    meta = MsgMeta("group", 20001, 30001, 90)
+
+    # 500 albums would exceed QQ/NapCat's reliable forward-node count in one card.
+    uuids = [f"album-{index}" for index in range(500)]
+    plugin._belongs = {30001: uuids}
+    plugin._uuid_name = {uuid: f"图集{index}" for index, uuid in enumerate(uuids)}
+    plugin._image_size = {uuid: 1 for uuid in uuids}
+    plugin._default_images = []
+    plugin._uuid_groups = {}
+    await plugin.on_message(make_message("美图 列表"), meta)
+    assert len(ctx.bot.injected) == 2
+    first, second = (payload["message"] for payload in ctx.bot.injected)
+    assert "共 500 类 500 张（第 1/2 页）" in first
+    assert "共 500 类 500 张（第 2/2 页）" in second
+    # Each page has at most 15 merged content nodes (+ one header node).
+    assert first.count("合并行") == 15
+    assert second.count("合并行") == 2
+    combined = first + second
+    for index in range(500):
+        assert f"图集{index}" in combined
+
+    # "all" changes from legacy per-image nodes to bounded merged blocks for big albums.
+    ctx.bot.clear()
+    uuid = "large-album"
+    album_dir = tmp_path / "resource" / "mt" / uuid
+    album_dir.mkdir(parents=True)
+    for index in range(35):
+        (album_dir / str(index)).write_bytes(b"x")
+    plugin._belongs = {30001: [uuid]}
+    plugin._uuid_name = {uuid: "大猫"}
+    plugin._image_size = {uuid: 35}
+    plugin._default_images = []
+    plugin._uuid_groups = {}
+    await plugin.on_message(make_message("大猫 all"), meta)
+    assert len(ctx.bot.injected) == 1
+    all_message = ctx.bot.injected[0]["message"]
+    assert all_message.count("合并行") == 4
+    assert all_message.count("[CQ:image,") == 35
+    assert "第 1 张" in all_message and "第 31 张" in all_message
