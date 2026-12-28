@@ -152,7 +152,7 @@ class Img(Plugin):
     # Above this size QQ/NapCat's multi-forward path is both slow (tens of
     # seconds, during which other img requests are skipped) and unreliable.
     LIST_MAX_FORWARD_ALBUMS = 450
-    LIST_TEXT_CHUNK_CHARS = 1800
+    LIST_TEXT_CHUNK_CHARS = 2600
 
     def __init__(self, ctx: Any) -> None:
         super().__init__(ctx)
